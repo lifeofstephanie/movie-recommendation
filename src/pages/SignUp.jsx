@@ -26,7 +26,7 @@ export default function SignUp() {
     uppercase: (password) => /[A-Z]/.test(password),
     lowercase: (password) => /[a-z]/.test(password),
     number: (password) => /\d/.test(password),
-    specialChar: (password) => /[!@#$%^&*()_+={}\[\]:;"'<>,.?/-]/.test(password),
+    specialChar: (password) => /[!@#$%^&*()_+={}[\]:;"'<>,.?/-]/.test(password),
   };
 
   const handlePasswordChange = (e) => {
@@ -163,7 +163,7 @@ export default function SignUp() {
             className="group relative w-full flex justify-center items-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
             disabled={isLoading}
           >
-            {isLoading && <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />}
+            {isLoading && <Icons.Spinner className="mr-2 h-4 w-4 animate-spin" />}
             Sign up
           </button>
         </div>

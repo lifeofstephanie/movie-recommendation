@@ -4,6 +4,9 @@ import { Star, Calendar, Clock, Activity } from "lucide-react";
 import WatchlistButton from "../components/ui/WatchlistButton";
 import MovieCarousel from "../components/home/MovieCarousel";
 import DetailSkeleton from "../components/ui/DetailSkeleton";
+import TrailerPlayer from "../components/ui/TrailerPlayer";
+import WhereToWatch from "../components/ui/WhereToWatch";
+import { pickTrailerKey } from "../utils/tmdb";
 
 const MovieDetails = () => {
   const API_KEY = process.env.REACT_APP_BEARER_API_KEY;
@@ -16,7 +19,16 @@ const MovieDetails = () => {
   } = useQuery({
     queryKey: ["movieDetails", id],
     queryFn: () =>
-      fetch(`https://api.themoviedb.org/3/movie/${id}?language=en-US`, {
+      fetch(
+        `https://api.themoviedb.org/3/movie/${id}?language=en-US&append_to_response=videos`,
+        { headers: { Authorization: `Bearer ${API_KEY}` } }
+      ).then((res) => res.json()),
+  });
+
+  const { data: providersData } = useQuery({
+    queryKey: ["movieProviders", id],
+    queryFn: () =>
+      fetch(`https://api.themoviedb.org/3/movie/${id}/watch/providers`, {
         headers: { Authorization: `Bearer ${API_KEY}` },
       }).then((res) => res.json()),
   });
@@ -44,6 +56,9 @@ const MovieDetails = () => {
     ? `https://image.tmdb.org/t/p/w500${movieData.poster_path}`
     : null;
   const year = movieData.release_date?.substring(0, 4);
+  const trailerKey = pickTrailerKey(movieData.videos?.results);
+  const hasProviders =
+    Object.keys(providersData?.results || {}).length > 0;
 
   const stats = [
     { icon: Star, label: "Rating", value: movieData.vote_average?.toFixed(1) },
@@ -128,6 +143,25 @@ const MovieDetails = () => {
           ))}
         </div>
       </div>
+
+      {/* Trailer + where to watch */}
+      {(trailerKey || hasProviders) && (
+        <section className="container mx-auto px-4 py-10">
+          <div className="grid gap-8 lg:grid-cols-3">
+            {trailerKey && (
+              <div className="lg:col-span-2">
+                <h2 className="mb-4 text-2xl font-bold text-gray-900">Trailer</h2>
+                <TrailerPlayer videoKey={trailerKey} />
+              </div>
+            )}
+            {hasProviders && (
+              <div className={trailerKey ? "" : "lg:col-span-3"}>
+                <WhereToWatch providers={providersData.results} />
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Recommendations */}
       {recData?.results?.length > 0 && (

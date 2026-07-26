@@ -100,7 +100,7 @@ export default function SignIn() {
             disabled={isLoading}
           >
             {isLoading && (
-              <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
+              <Icons.Spinner className="mr-2 h-4 w-4 animate-spin" />
             )}
             Sign in
           </button>

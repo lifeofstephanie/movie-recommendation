@@ -4,6 +4,9 @@ import { Star, Calendar, Tv, Activity } from "lucide-react";
 import WatchlistButton from "../components/ui/WatchlistButton";
 import MovieCarousel from "../components/home/MovieCarousel";
 import DetailSkeleton from "../components/ui/DetailSkeleton";
+import TrailerPlayer from "../components/ui/TrailerPlayer";
+import WhereToWatch from "../components/ui/WhereToWatch";
+import { pickTrailerKey } from "../utils/tmdb";
 
 const TVSeriesDetails = () => {
   const API_KEY = process.env.REACT_APP_BEARER_API_KEY;
@@ -16,7 +19,16 @@ const TVSeriesDetails = () => {
   } = useQuery({
     queryKey: ["tvSeriesDetails", id],
     queryFn: () =>
-      fetch(`https://api.themoviedb.org/3/tv/${id}`, {
+      fetch(
+        `https://api.themoviedb.org/3/tv/${id}?language=en-US&append_to_response=videos`,
+        { headers: { Authorization: `Bearer ${API_KEY}` } }
+      ).then((res) => res.json()),
+  });
+
+  const { data: providersData } = useQuery({
+    queryKey: ["tvProviders", id],
+    queryFn: () =>
+      fetch(`https://api.themoviedb.org/3/tv/${id}/watch/providers`, {
         headers: { Authorization: `Bearer ${API_KEY}` },
       }).then((res) => res.json()),
   });
@@ -48,6 +60,9 @@ const TVSeriesDetails = () => {
     tvData.name === tvData.original_name
       ? tvData.name
       : `${tvData.name} (${tvData.original_name})`;
+  const trailerKey = pickTrailerKey(tvData.videos?.results);
+  const hasProviders =
+    Object.keys(providersData?.results || {}).length > 0;
 
   const stats = [
     { icon: Star, label: "Rating", value: tvData.vote_average?.toFixed(1) },
@@ -128,6 +143,25 @@ const TVSeriesDetails = () => {
           ))}
         </div>
       </div>
+
+      {/* Trailer + where to watch */}
+      {(trailerKey || hasProviders) && (
+        <section className="container mx-auto px-4 py-10">
+          <div className="grid gap-8 lg:grid-cols-3">
+            {trailerKey && (
+              <div className="lg:col-span-2">
+                <h2 className="mb-4 text-2xl font-bold text-gray-900">Trailer</h2>
+                <TrailerPlayer videoKey={trailerKey} />
+              </div>
+            )}
+            {hasProviders && (
+              <div className={trailerKey ? "" : "lg:col-span-3"}>
+                <WhereToWatch providers={providersData.results} />
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {recData?.results?.length > 0 && (
         <MovieCarousel
