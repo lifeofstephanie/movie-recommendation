@@ -10,57 +10,50 @@ import Signin from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
 import MoviesList from "./pages/Genres";
 import { ToastContainer } from "react-toastify";
-import WatchlistPage from "./pages/watchlist";
-import { useEffect, useState } from "react";
-import { Offline } from "./pages/Offline";
+import { Profile } from "./pages/profile";
+import Watchlist from "./pages/watchlist/Watchlist";
+import Recommendations from "./pages/Recommendations";
+import { AuthProvider } from "./auth/AuthContext";
+import { WatchlistProvider } from "./watchlist/WatchlistContext";
 
 function App() {
   const queryClient = new QueryClient();
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-  useEffect(() => {
-    const updateOnlineStatus = () => setIsOnline(navigator.onLine);
-
-    window.addEventListener("online", updateOnlineStatus);
-    window.addEventListener("offline", updateOnlineStatus);
-    return () => {
-      window.removeEventListener("online", updateOnlineStatus);
-      window.removeEventListener("offline", updateOnlineStatus);
-    };
-  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <ToastContainer autoClose={1000} 
-        hideProgressBar={true}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover/>
-        <div className="min-h-screen flex flex-col">
-          <Header />
+      <AuthProvider>
+        <WatchlistProvider>
+          <BrowserRouter>
+            <ToastContainer
+              autoClose={1000}
+              hideProgressBar={true}
+              newestOnTop={false}
+              closeOnClick
+              rtl={false}
+              draggable
+            />
+            <div className="min-h-screen flex flex-col">
+              <Header />
 
-          <main className="flex-grow">
-            {isOnline ? (
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/tv/:id" element={<TVSeriesDetails />} />
-                <Route path="/movie/:id" element={<MovieDetails />} />
-                <Route path="/signin" element={<Signin />} />
-                <Route path="/signup" element={<SignUp />} />
-                <Route path="/genres" element={<MoviesList />} />
-                <Route path="/watchlist" element={<WatchlistPage />} />
-              </Routes>
-            ) : (
-              <Offline />
-            )}
-          </main>
+              <main className="flex-grow">
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/tv/:id" element={<TVSeriesDetails />} />
+                  <Route path="/movie/:id" element={<MovieDetails />} />
+                  <Route path="/signin" element={<Signin />} />
+                  <Route path="/signup" element={<SignUp />} />
+                  <Route path="/genres" element={<MoviesList />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/watchlist" element={<Watchlist />} />
+                  <Route path="/recommendations" element={<Recommendations />} />
+                </Routes>
+              </main>
 
-          <Footer />
-        </div>
-      </BrowserRouter>
+              <Footer />
+            </div>
+          </BrowserRouter>
+        </WatchlistProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

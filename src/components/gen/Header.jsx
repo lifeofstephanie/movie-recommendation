@@ -1,27 +1,36 @@
-import { onAuthStateChanged, signOut } from "firebase/auth";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { auth } from "../../firebase";
+import { Clapperboard } from "lucide-react";
 import { toast } from "react-toastify";
+import { useAuth } from "../../auth/AuthContext";
 import HamburgerMenu from "./hamburger";
 
+const navLinkClass = ({ isActive }) =>
+  `relative text-sm font-medium transition-colors after:absolute after:-bottom-1.5 after:left-0 after:h-[2px] after:rounded-full after:bg-blue-600 after:transition-all ${
+    isActive
+      ? "text-blue-600 after:w-full"
+      : "text-gray-600 hover:text-gray-900 after:w-0 hover:after:w-full"
+  }`;
+
 const Header = () => {
-  const [user, setUser] = useState(null);
+  const { user, logout } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return () => unsubscribe();
+    const onClick = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
-      setUser(null);
+      await logout();
       toast.success("Log Out Successful");
       navigate("/signin");
     } catch (err) {
@@ -30,81 +39,47 @@ const Header = () => {
   };
 
   return (
-    <div className="border-b">
-      <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        <NavLink to="/" className="text-2xl font-bold">
-          MovieMate
+    <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-md">
+      <div className="container mx-auto flex items-center justify-between px-4 py-3.5">
+        <NavLink to="/" className="flex items-center gap-2 text-2xl font-bold">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+            <Clapperboard className="h-5 w-5" />
+          </span>
+          <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            MovieMate
+          </span>
         </NavLink>
-        <div>
-          
-        </div>
-        <nav>
-          <ul className="space-x-4 gap-2 hidden md:flex">
+
+        <nav className="hidden md:block">
+          <ul className="flex items-center gap-8">
             <li>
-              <NavLink
-                to="/"
-                className={({ isActive }) => (isActive ? "font-bold" : "")}
-              >
-                {({ isActive }) => (
-                  <>
-                    Home
-                    <div
-                      className={
-                        isActive
-                          ? "w-[30px] h-[2px] rounded-[10px] bg-blue-700 mt-1"
-                          : "hidden"
-                      }
-                    ></div>
-                  </>
-                )}
+              <NavLink to="/" end className={navLinkClass}>
+                Home
               </NavLink>
             </li>
             <li>
-              <NavLink
-                to="/genres"
-                className={({ isActive }) => (isActive ? "font-bold" : "")}
-              >
-                {({ isActive }) => (
-                  <>
-                    Genres
-                    <div
-                      className={
-                        isActive
-                          ? "w-[30px] h-[2px] rounded-[10px] bg-blue-700 mt-1"
-                          : "hidden"
-                      }
-                    ></div>
-                  </>
-                )}
+              <NavLink to="/genres" className={navLinkClass}>
+                Genres
               </NavLink>
             </li>
             <li>
-              <NavLink
-                to="/watchlist"
-                className={({ isActive }) => (isActive ? "font-bold" : "")}
-              >
-                {({ isActive }) => (
-                  <>
-                    Watchlist
-                    <div
-                      className={
-                        isActive
-                          ? "w-[30px] h-[2px] rounded-[10px] bg-blue-700 mt-1"
-                          : "hidden"
-                      }
-                    ></div>
-                  </>
-                )}
+              <NavLink to="/recommendations" className={navLinkClass}>
+                For You
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/watchlist" className={navLinkClass}>
+                Watchlist
               </NavLink>
             </li>
           </ul>
         </nav>
 
-        <div className=" items-center gap-4 hidden md:flex">
+        <div className="hidden items-center gap-4 md:flex">
           {user ? (
             <div className="relative" ref={dropdownRef}>
               <button
-                className="border border-blue-600 rounded-full p-2 h-[40px] w-[40px] flex items-center justify-center bg-blue-500 text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 font-semibold text-white shadow-sm ring-2 ring-white transition-transform hover:scale-105"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
               >
                 {user.displayName
@@ -112,15 +87,22 @@ const Header = () => {
                   : user.email[0].toUpperCase()}
               </button>
               {dropdownOpen && (
-                <div className="absolute right-[0px] mt-2 w-[150px] bg-white text-black rounded-md shadow-lg z-50">
+                <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-gray-100 bg-white text-black shadow-xl z-50">
+                  <div className="border-b border-gray-100 px-4 py-3">
+                    <p className="truncate text-sm font-semibold">{user.displayName}</p>
+                    <p className="truncate text-xs text-gray-500">{user.email}</p>
+                  </div>
                   <p
-                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                    onClick={() => navigate("/profile")}
+                    className="cursor-pointer px-4 py-2.5 text-sm hover:bg-gray-50"
+                    onClick={() => {
+                      setDropdownOpen(false);
+                      navigate("/profile");
+                    }}
                   >
                     Profile
                   </p>
                   <p
-                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                    className="cursor-pointer px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
                     onClick={handleLogout}
                   >
                     Logout
@@ -130,15 +112,16 @@ const Header = () => {
             </div>
           ) : (
             <NavLink to="/signin">
-              <button className="border border-black rounded-md p-2 h-[40px] flex items-center justify-center">
+              <button className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-500">
                 Sign In
               </button>
             </NavLink>
           )}
         </div>
+
         <HamburgerMenu />
       </div>
-    </div>
+    </header>
   );
 };
 

@@ -2,16 +2,15 @@ import React, { useState } from "react";
 import { AuthLayout } from "../components/auth/AuthLayout";
 import { Icons } from "../components/ui/icons";
 import { Link, useNavigate } from "react-router-dom";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../firebase";
 import { toast } from "react-toastify";
-import { updateProfile } from "firebase/auth"; 
+import { useAuth } from "../auth/AuthContext";
 
 export default function SignUp() {
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [passwordRequirements, setPasswordRequirements] = useState({
     length: false,
     uppercase: false,
@@ -20,6 +19,7 @@ export default function SignUp() {
     specialChar: false,
   });
   const navigate = useNavigate();
+  const { signup } = useAuth();
 
   const passwordValidators = {
     length: (password) => password.length >= 8,
@@ -44,30 +44,21 @@ export default function SignUp() {
 
   const handleSignup = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
-
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 3000);
 
     if (!Object.values(passwordRequirements).every((req) => req)) {
       toast.error('Password must be at least 8 characters long, and include uppercase, lowercase, numbers, and special characters.');
-      setIsLoading(false);
-      return; 
+      return;
     }
 
+    setIsLoading(true);
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-
-      await updateProfile(user, {
-        displayName: name,
-      });
-
+      await signup(email, password, name, rememberMe);
       toast.success('Sign-Up Successful');
       navigate('/');
     } catch (err) {
       toast.error(err.message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -150,6 +141,8 @@ export default function SignUp() {
               id="remember-me"
               name="remember-me"
               type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
               className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-700 rounded bg-gray-800"
             />
             <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-300">

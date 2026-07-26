@@ -2,29 +2,28 @@ import React, { useState } from "react";
 import { AuthLayout } from "../components/auth/AuthLayout";
 import { Icons } from "../components/ui/icons";
 import { Link, useNavigate } from "react-router-dom";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../firebase";
 import { toast } from "react-toastify";
+import { useAuth } from "../auth/AuthContext";
 
 export default function SignIn() {
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [rememberMe, setRememberMe] = useState(true)
   const navigate = useNavigate()
+  const { login } = useAuth()
 
   const handleSignIn = async(e)=> {
     e.preventDefault();
     setIsLoading(true);
-
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 3000);
     try{
-      await signInWithEmailAndPassword(auth, email, password)
+      await login(email, password, rememberMe)
       toast.success('Sign In Successful')
       navigate('/')
     }catch(err){
       toast.error(err.message)
+    }finally{
+      setIsLoading(false);
     }
   }
 
@@ -72,6 +71,8 @@ export default function SignIn() {
               id="remember-me"
               name="remember-me"
               type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
               className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-700 rounded bg-gray-800"
             />
             <label

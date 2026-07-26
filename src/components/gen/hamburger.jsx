@@ -1,29 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { auth } from '../../firebase';
 import { toast } from 'react-toastify';
+import { useAuth } from '../../auth/AuthContext';
 
 const HamburgerMenu = () => {
-  const [user, setUser] = useState(null);
+  const { user, logout } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return () => unsubscribe();
-  }, []);
-
   const handleLogout = async () => {
     try {
-      await signOut(auth);
-      setUser(null);
+      await logout();
       toast.success("Log Out Successful");
       navigate("/signin");
     } catch (err) {
@@ -90,6 +81,27 @@ const HamburgerMenu = () => {
                   {({ isActive }) => (
                     <>
                       Genres
+                      <div
+                        className={
+                          isActive
+                            ? "w-[30px] h-[2px] rounded-[10px] bg-blue-700 mt-1"
+                            : "hidden"
+                        }
+                      ></div>
+                    </>
+                  )}
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to="/recommendations"
+                  onClick={handleLinkClick}
+                  className={({ isActive }) => (isActive ? "font-bold" : "")}
+                >
+                  {({ isActive }) => (
+                    <>
+                      For You
                       <div
                         className={
                           isActive
