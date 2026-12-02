@@ -47,7 +47,7 @@ const MovieDetails = () => {
 
   if (isMovieLoading || recLoading) return <DetailSkeleton />;
   if (movieError || recError)
-    return "Error: " + (movieError?.message || recError?.message);
+    return <p role="alert" className="page-content text-red-700">Couldn’t load this movie.</p>;
 
   const backdrop = movieData.backdrop_path
     ? `https://image.tmdb.org/t/p/w1280${movieData.backdrop_path}`
@@ -68,17 +68,17 @@ const MovieDetails = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
+    <div className="min-h-screen pb-8">
       {/* Backdrop banner */}
-      <div className="relative">
+      <div className="detail-hero relative">
         {backdrop && (
           <div className="absolute inset-0 h-full w-full overflow-hidden">
             <img src={backdrop} alt="" className="h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-gray-50 via-gray-900/80 to-gray-900/60" />
+            <div className="detail-scrim absolute inset-0" />
           </div>
         )}
 
-        <div className="container relative mx-auto px-4 pt-10 pb-8">
+        <div className="page-width relative pt-10 pb-8 sm:pt-14 sm:pb-12">
           <div className="flex flex-col gap-8 md:flex-row">
             {/* Poster */}
             <div className="mx-auto w-48 shrink-0 sm:w-56 md:mx-0">
@@ -96,8 +96,8 @@ const MovieDetails = () => {
             </div>
 
             {/* Info */}
-            <div className="flex-1 text-white md:pt-4">
-              <h1 className="text-3xl font-bold tracking-tight drop-shadow sm:text-4xl lg:text-5xl">
+            <div className="min-w-0 flex-1 text-white md:pt-4">
+              <h1 className="display-type break-words text-4xl sm:text-5xl lg:text-6xl">
                 {movieData.title}
               </h1>
               {movieData.tagline && (
@@ -128,15 +128,15 @@ const MovieDetails = () => {
       </div>
 
       {/* Stats */}
-      <div className="container mx-auto px-4">
-        <div className="-mt-2 grid grid-cols-2 gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 sm:grid-cols-4">
+      <div className="page-width">
+        <div className="surface mt-6 grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
           {stats.map(({ icon: Icon, label, value }) => (
             <div key={label} className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                 <Icon className="h-5 w-5" />
               </span>
               <div>
-                <div className="text-xs uppercase tracking-wide text-gray-400">{label}</div>
+                <div className="text-xs font-medium text-slate-600">{label}</div>
                 <div className="font-semibold">{value}</div>
               </div>
             </div>
@@ -146,11 +146,11 @@ const MovieDetails = () => {
 
       {/* Trailer + where to watch */}
       {(trailerKey || hasProviders) && (
-        <section className="container mx-auto px-4 py-10">
+        <section className="page-width py-10">
           <div className="grid gap-8 lg:grid-cols-3">
             {trailerKey && (
               <div className="lg:col-span-2">
-                <h2 className="mb-4 text-2xl font-bold text-gray-900">Trailer</h2>
+                <h2 className="display-type mb-4 text-3xl">Trailer</h2>
                 <TrailerPlayer videoKey={trailerKey} />
               </div>
             )}

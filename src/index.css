@@ -2,7 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --page-background: #f8f6f1;
+  --surface: #fffdf9;
+  --border-color: #ded9cf;
+  --ink: #101b2b;
+  --accent: #1d4ed8;
+}
+
 body {
+  background-color: var(--page-background);
+  color: var(--ink);
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
@@ -16,9 +26,117 @@ code {
     monospace;
 }
 
-.poster{
-  background-image: url('./assets/hero-bg.jpg');
+.display-type {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.055em;
 }
-.auth{
-  background-image: url('./assets/hero-bg.jpg');
+
+.home-hero-art::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(8 14 24 / 85%), transparent 60%);
+  content: "";
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .home-hero-art::after {
+    background:
+      linear-gradient(to right, var(--ink), transparent 28%),
+      linear-gradient(to top, rgb(8 14 24 / 83%), transparent 46%);
+  }
+}
+
+.home-page .movie-shelf {
+  border-bottom: 1px solid var(--border-color);
+  padding-inline: 0;
+}
+
+.home-page .movie-shelf:last-child {
+  border-bottom: 0;
+}
+
+.movie-shelf-card {
+  display: flex;
+  flex: 0 0 clamp(9.5rem, 31vw, 12.5rem);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.movie-shelf-card > * {
+  width: 100%;
+}
+
+[data-saved="false"] {
+  border-top: 1px solid #efede8;
+  background-color: #fff;
+  color: #334155;
+}
+
+[data-saved="false"]:hover {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+@layer components {
+  .page-width {
+    @apply mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-16;
+  }
+
+  .page-content {
+    @apply page-width py-9 sm:py-12;
+  }
+
+  .page-title {
+    @apply display-type mb-6 text-[clamp(2.5rem,6vw,4.25rem)] leading-none;
+    color: var(--ink);
+  }
+
+  .surface {
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    background-color: var(--surface);
+  }
+
+  .field {
+    @apply min-h-11 rounded-md border bg-white px-3 py-2 text-base text-slate-900 outline-none sm:text-sm;
+    border-color: var(--border-color);
+  }
+
+  .primary-action,
+  .secondary-action {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition-colors;
+  }
+
+  .primary-action {
+    @apply border-transparent bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50;
+  }
+
+  .secondary-action {
+    @apply text-slate-700 hover:bg-white disabled:cursor-default disabled:opacity-45;
+    border-color: var(--border-color);
+    background-color: var(--surface);
+  }
+
+  .field:focus-visible,
+  .primary-action:focus-visible,
+  .secondary-action:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .collection-grid {
+    @apply grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-5;
+  }
+
+  .detail-hero {
+    background-color: var(--ink);
+    color: white;
+  }
+
+  .detail-scrim {
+    background: linear-gradient(90deg, rgb(16 27 43 / 95%), rgb(16 27 43 / 55%)),
+      linear-gradient(0deg, var(--ink), transparent 80%);
+  }
 }

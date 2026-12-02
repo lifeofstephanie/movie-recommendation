@@ -1,7 +1,8 @@
 import "./App.css";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Footer from "./components/gen/Footer";
 import Header from "./components/gen/Header";
+import ScrollRestoration from "./components/gen/ScrollRestoration";
 import HomePage from "./pages/HomePage";
 import TVSeriesDetails from "./pages/TvDetails";
 import MovieDetails from "./pages/MovieDetails";
@@ -25,6 +26,7 @@ function App() {
       <AuthProvider>
         <WatchlistProvider>
           <BrowserRouter>
+            <ScrollRestoration />
             <ToastContainer
               autoClose={1000}
               hideProgressBar={true}
@@ -44,7 +46,8 @@ function App() {
                   <Route path="/signin" element={<Signin />} />
                   <Route path="/signup" element={<SignUp />} />
                   <Route path="/upcoming" element={<UpcomingMovies />} />
-                  <Route path="/genres" element={<MoviesList />} />
+                  <Route path="/browse" element={<MoviesList />} />
+                  <Route path="/genres" element={<Navigate to="/browse" replace />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/watchlist" element={<Watchlist />} />
                   <Route path="/recommendations" element={<Recommendations />} />

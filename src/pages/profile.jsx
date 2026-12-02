@@ -77,11 +77,11 @@ export const Profile = () => {
 
   if (!user) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <h1 className="text-xl font-semibold text-gray-800">Please log in</h1>
+      <div className="page-width flex flex-col items-center justify-center py-24">
+        <h1 className="page-title text-center">Please log in</h1>
         <Link
           to="/signin"
-          className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-500"
+          className="primary-action"
         >
           Sign in
         </Link>
@@ -99,10 +99,10 @@ export const Profile = () => {
     : null;
 
   return (
-    <div className="container mx-auto max-w-5xl px-4 py-8">
+    <div className="page-content">
       {/* Identity card */}
-      <div className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-gray-100">
-        <div className="h-36 bg-gray-200" />
+      <div className="surface overflow-hidden">
+        <div className="h-36 bg-[var(--ink)]" />
 
         <div className="px-6 pb-6 sm:px-8">
           <div className="-mt-14 flex flex-col items-center gap-4 sm:flex-row sm:items-end">
@@ -132,7 +132,7 @@ export const Profile = () => {
             </div>
 
             <div className="text-center sm:mb-1 sm:text-left">
-              <h1 className="text-2xl font-bold text-gray-900">{user.displayName}</h1>
+              <h1 className="display-type break-words text-4xl">{user.displayName || "Profile"}</h1>
               <p className="text-sm text-gray-500">{user.email}</p>
               {memberSince && (
                 <p className="mt-1 flex items-center justify-center gap-1.5 text-xs text-gray-400 sm:justify-start">
@@ -144,7 +144,7 @@ export const Profile = () => {
 
             <Link
               to="/watchlist"
-              className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 sm:mb-1 sm:ml-auto"
+              className="secondary-action sm:mb-1 sm:ml-auto"
             >
               View watchlist
             </Link>
@@ -162,7 +162,7 @@ export const Profile = () => {
 
       {/* Stats */}
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
+        <div className="surface p-5">
           <div className="text-3xl font-bold text-gray-900">{total}</div>
           <div className="text-sm text-gray-500">Total saved</div>
         </div>
@@ -172,7 +172,7 @@ export const Profile = () => {
             <Link
               key={id}
               to={`/watchlist?tab=${id}`}
-              className="group flex flex-col justify-between rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 transition-all hover:-translate-y-0.5 hover:shadow-md"
+              className="group flex flex-col justify-between surface p-5 transition-all hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="mb-2 flex items-center justify-between">
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
@@ -192,7 +192,7 @@ export const Profile = () => {
       {/* Recently added */}
       <div className="mt-10">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">Recently added</h2>
+          <h2 className="display-type text-3xl">Recently added</h2>
           {recent.length > 0 && (
             <Link to="/watchlist" className="text-sm font-medium text-blue-600 hover:underline">
               See all
@@ -211,15 +211,15 @@ export const Profile = () => {
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 py-14 text-center">
+          <div className="flex flex-col items-center justify-center surface py-14 text-center">
             <Film className="mb-3 h-10 w-10 text-gray-300" />
             <p className="font-medium text-gray-700">Your watchlist is empty</p>
             <p className="mt-1 text-sm text-gray-500">
               Add movies and shows to see them here.
             </p>
             <Link
-              to="/genres"
-              className="mt-4 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-500"
+              to="/browse"
+              className="mt-4 primary-action"
             >
               Browse titles
             </Link>

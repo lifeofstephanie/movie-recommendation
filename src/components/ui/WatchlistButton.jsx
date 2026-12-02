@@ -110,10 +110,11 @@ const WatchlistButton = ({ item, mediaType = "movie", variant = "full" }) => {
     <>
       <button
         ref={btnRef}
+        data-saved={isCompact ? Boolean(status) : undefined}
         onClick={handleTrigger}
         className={
           isCompact
-            ? `${base} ${color} w-full px-4 py-2 text-sm`
+            ? `${base} ${color} w-full px-2 py-2 text-xs sm:px-3 sm:text-sm`
             : `${base} ${color} h-[50px] rounded-lg px-5 shadow-sm`
         }
       >
@@ -122,7 +123,14 @@ const WatchlistButton = ({ item, mediaType = "movie", variant = "full" }) => {
         ) : (
           <Bookmark className="h-5 w-5" />
         )}
-        <span className="truncate">{status ? statusLabel : "Add to Watchlist"}</span>
+        {isCompact && !status ? (
+          <>
+            <span aria-hidden="true" className="sm:hidden">Save</span>
+            <span className="sr-only sm:not-sr-only sm:truncate">Add to Watchlist</span>
+          </>
+        ) : (
+          <span className="truncate">{status ? statusLabel : "Add to Watchlist"}</span>
+        )}
         <ChevronDown
           className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
         />

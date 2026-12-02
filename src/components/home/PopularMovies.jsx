@@ -1,24 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import MovieCarousel from "./MovieCarousel";
 
-export default function PopularMovies() {
-  const API_KEY = process.env.REACT_APP_BEARER_API_KEY;
-
-  const { isLoading, error, data } = useQuery({
+export function usePopularMovies() {
+  return useQuery({
     queryKey: ["popularMovies"],
-    queryFn: () =>
-      fetch("https://api.themoviedb.org/3/movie/popular?language=en-US", {
+    queryFn: async ({ signal }) => {
+      const response = await fetch("https://api.themoviedb.org/3/movie/popular?language=en-US", {
         headers: {
-          Authorization: `Bearer ${API_KEY}`,
+          Authorization: `Bearer ${process.env.REACT_APP_BEARER_API_KEY}`,
         },
-      }).then((res) => res.json()),
+        signal,
+      });
+      if (!response.ok) throw new Error(`HTTP status ${response.status}`);
+      return response.json();
+    },
   });
+}
 
+export default function PopularMovies({ items, isLoading, error }) {
   return (
     <MovieCarousel
       title="Popular Movies"
-      items={data?.results || []}
-      mediaType="movie"
+      items={items}
       isLoading={isLoading}
       error={error}
     />

@@ -2,10 +2,10 @@ export default function Pagination({ page, totalPages, onPageChange }) {
   if (totalPages <= 1) return null;
 
   const buttonClass =
-    "rounded-lg bg-gray-700 px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-500";
+    "secondary-action";
 
   return (
-    <nav aria-label="Pagination" className="mt-8 flex items-center justify-between gap-2">
+    <nav aria-label="Pagination" className="mt-8 flex items-center justify-between gap-2 border-t border-[var(--border-color)] pt-5">
       <button
         type="button"
         className={buttonClass}
@@ -14,7 +14,7 @@ export default function Pagination({ page, totalPages, onPageChange }) {
       >
         Previous
       </button>
-      <span className="text-sm font-medium text-gray-700">
+      <span aria-live="polite" className="text-sm font-medium text-gray-700">
         Page {page} of {totalPages}
       </span>
       <button

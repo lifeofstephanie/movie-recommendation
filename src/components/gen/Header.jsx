@@ -39,27 +39,27 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-md">
-      <div className="container mx-auto flex items-center justify-between px-4 py-3.5">
-        <NavLink to="/" className="flex items-center gap-2 text-2xl font-bold">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+    <header className="sticky top-0 z-50 border-b border-[var(--border-color)] bg-[color:var(--surface)] backdrop-blur-md">
+      <div className="page-width flex items-center justify-between gap-4 py-3">
+        <NavLink to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-[var(--ink)]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--ink)] text-white">
             <Clapperboard className="h-5 w-5" />
           </span>
-          <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+          <span>
             MovieMate
           </span>
         </NavLink>
 
         <nav className="hidden md:block">
-          <ul className="flex items-center gap-8">
+          <ul className="flex items-center gap-5 lg:gap-8">
             <li>
               <NavLink to="/" end className={navLinkClass}>
                 Home
               </NavLink>
             </li>
             <li>
-              <NavLink to="/genres" className={navLinkClass}>
-                Genres
+              <NavLink to="/browse" className={navLinkClass}>
+                Browse
               </NavLink>
             </li>
             <li>
@@ -84,7 +84,7 @@ const Header = () => {
           {user ? (
             <div className="relative" ref={dropdownRef}>
               <button
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 font-semibold text-white shadow-sm ring-2 ring-white transition-transform hover:scale-105"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ink)] font-semibold text-white shadow-sm ring-2 ring-white transition-transform hover:scale-105"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
               >
                 {user.displayName
@@ -116,10 +116,8 @@ const Header = () => {
               )}
             </div>
           ) : (
-            <NavLink to="/signin">
-              <button className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-500">
-                Sign In
-              </button>
+            <NavLink to="/signin" className="primary-action">
+              Sign In
             </NavLink>
           )}
         </div>

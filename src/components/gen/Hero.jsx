@@ -1,52 +1,63 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Compass, Bookmark, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import posterCollage from "../../assets/images (6).jpeg";
 
-const Hero = () => {
+function HeroArtwork({ movie }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const showMovie = movie && !imageFailed;
+
   return (
-    <section className="relative overflow-hidden poster bg-gray-900 bg-cover bg-center">
-      {/* dark gradient overlay so the artwork stays readable */}
-      <div className="absolute inset-0 bg-gradient-to-r from-gray-950/95 via-gray-900/80 to-gray-900/40" />
-      <div className="absolute inset-0 bg-gradient-to-t from-gray-100 via-transparent to-transparent" />
+    <div className="home-hero-art relative isolate aspect-[5/2] overflow-hidden bg-[#213044] md:aspect-auto">
+      <img
+        className="absolute inset-0 h-full w-full object-cover object-center"
+        src={showMovie ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}` : posterCollage}
+        onError={showMovie ? () => setImageFailed(true) : undefined}
+        alt=""
+        fetchPriority="high"
+      />
+      {showMovie && (
+        <Link
+          to={`/movie/${movie.id}`}
+          className="absolute bottom-4 right-5 z-10 inline-flex max-w-[85%] items-center gap-2 border-b border-white/60 pb-1 text-sm font-medium text-white hover:border-white md:bottom-6 md:right-8"
+        >
+          <span className="truncate">{movie.title}</span>
+          <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+        </Link>
+      )}
+    </div>
+  );
+}
 
-      <div className="container relative mx-auto px-4 py-20 md:py-28">
-        <div className="max-w-2xl">
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium text-blue-200 backdrop-blur">
-            <Sparkles className="h-4 w-4" />
-            Personalized picks, powered by your watchlist
-          </span>
-
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl md:text-6xl">
-            Discover Your Next{" "}
-            <span className="bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
-              Favorite Movie
-            </span>
+export default function Hero({ movie }) {
+  return (
+    <section className="bg-[var(--ink)] text-white">
+      <div className="mx-auto grid max-w-[1440px] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div className="px-5 py-12 sm:px-8 sm:py-16 lg:py-[4.5rem] lg:pl-12 xl:pl-16">
+          <h1 className="display-type text-[clamp(3.1rem,6.5vw,6.4rem)] leading-[0.94] text-[#fffaf1]">
+            Find your<br />next favorite.
           </h1>
-
-          <p className="mt-5 max-w-xl text-lg text-gray-300">
-            Track what you love, build your watchlist, and get recommendations
-            tuned to your taste.
+          <p className="mt-5 max-w-[31ch] text-base leading-relaxed text-slate-300 sm:mt-6 sm:text-lg">
+            Discover films and series, keep a watchlist, and get picks shaped by what you watch.
           </p>
-
-          <div className="mt-8 flex flex-wrap gap-4">
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 sm:mt-8">
             <Link
-              to="/genres"
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-medium text-white shadow-lg shadow-blue-600/30 transition-colors hover:bg-blue-500"
+              to="/browse"
+              className="primary-action px-5 py-3"
             >
-              <Compass className="h-5 w-5" />
               Explore Movies
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
             <Link
               to="/watchlist"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/5 px-6 py-3 font-medium text-white backdrop-blur transition-colors hover:bg-white/15"
+              className="text-sm font-medium text-slate-200 underline decoration-slate-500 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
             >
-              <Bookmark className="h-5 w-5" />
               My Watchlist
             </Link>
           </div>
         </div>
+        <HeroArtwork key={movie?.backdrop_path} movie={movie} />
       </div>
     </section>
   );
-};
-
-export default Hero;
+}

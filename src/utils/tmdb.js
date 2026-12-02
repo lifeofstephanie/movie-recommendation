@@ -61,16 +61,21 @@ export async function fetchMovieReleases({
   };
 }
 
-export async function searchUpcomingMovies(query, startDate, signal) {
-  const fetchPage = (page) =>
-    fetchMoviePage("search/movie", new URLSearchParams({ query, page }), signal);
+export async function searchUpcomingMovies({ query, startDate, endDate, signal }) {
+  const fetchPage = (page) => {
+    const params = new URLSearchParams({ query, page });
+    if (endDate) params.set("primary_release_year", endDate.slice(0, 4));
+    return fetchMoviePage("search/movie", params, signal);
+  };
 
   const first = await fetchPage(1);
   const totalPages = Math.min(first.total_pages, TMDB_MAX_PAGES);
   const matches = new Map();
   const addResults = ({ results }) => {
     for (const movie of results) {
-      if (movie.release_date >= startDate) matches.set(movie.id, movie);
+      if (movie.release_date >= startDate && (!endDate || movie.release_date <= endDate)) {
+        matches.set(movie.id, movie);
+      }
     }
   };
 

@@ -1,17 +1,23 @@
 import Hero from "../components/gen/Hero";
 import RecommendedForYou from "../components/home/RecommendedForYou";
 import NewMovieReleases from "../components/home/newMovieRelease";
-import PopularMovies from "../components/home/PopularMovies";
+import PopularMovies, { usePopularMovies } from "../components/home/PopularMovies";
 import TrendingTvShows from "../components/home/TrendingTvShows";
 
 export default function HomePage() {
+  const { data, isLoading, error } = usePopularMovies();
+  const popularMovies = data?.results ?? [];
+  const featuredMovie = popularMovies.find((movie) => movie.backdrop_path);
+
   return (
-    <section className="pb-12 bg-gray-100">
-        <Hero/>
+    <div className="home-page pb-12">
+      <Hero movie={featuredMovie} />
+      <div className="page-width">
         <RecommendedForYou />
-        <NewMovieReleases/>
-        <PopularMovies />
+        <NewMovieReleases />
+        <PopularMovies items={popularMovies} isLoading={isLoading} error={error} />
         <TrendingTvShows />
-    </section>
+      </div>
+    </div>
   );
 }

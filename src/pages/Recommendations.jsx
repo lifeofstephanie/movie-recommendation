@@ -1,12 +1,21 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, Film } from "lucide-react";
+import { Film } from "lucide-react";
 import { useRecommendations } from "../recommendations/useRecommendations";
 import MovieCard from "../components/ui/MovieCard";
 import MovieCardSkeleton from "../components/ui/MovieCardSkeleton";
+import Pagination from "../components/ui/Pagination";
+
+const PAGE_SIZE = 15;
 
 const Recommendations = () => {
+  const [page, setPage] = useState(1);
   const { recommendations, topGenreNames, hasSignal, isLoggedIn, isLoading } =
     useRecommendations();
+  const totalPages = Math.ceil(recommendations.length / PAGE_SIZE);
+  const currentPage = Math.min(page, Math.max(1, totalPages));
+  const offset = (currentPage - 1) * PAGE_SIZE;
+  const visibleRecommendations = recommendations.slice(offset, offset + PAGE_SIZE);
 
   // Not signed in.
   if (!isLoggedIn) {
@@ -25,16 +34,15 @@ const Recommendations = () => {
       <EmptyState
         title="Not enough to go on yet"
         message="Mark some movies or shows as Watched or Watching, and we'll recommend more like them."
-        cta={{ to: "/genres", label: "Browse titles" }}
+        cta={{ to: "/browse", label: "Browse titles" }}
       />
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="page-content">
       <div className="mb-8">
-        <h1 className="flex items-center gap-2 text-3xl font-bold text-gray-900">
-          <Sparkles className="h-7 w-7 text-blue-600" />
+        <h1 className="page-title">
           Recommended for You
         </h1>
         {topGenreNames.length > 0 && (
@@ -53,14 +61,14 @@ const Recommendations = () => {
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {Array.from({ length: 15 }).map((_, i) => (
+        <div className="collection-grid">
+          {Array.from({ length: PAGE_SIZE }).map((_, i) => (
             <MovieCardSkeleton key={i} />
           ))}
         </div>
       ) : recommendations.length > 0 ? (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {recommendations.map((item) => (
+        <div className="collection-grid">
+          {visibleRecommendations.map((item) => (
             <MovieCard
               key={`${item.mediaType}-${item.id}`}
               item={item}
@@ -73,18 +81,21 @@ const Recommendations = () => {
           No new recommendations right now — try adding more titles to your watchlist.
         </p>
       )}
+      {!isLoading && (
+        <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
+      )}
     </div>
   );
 };
 
 const EmptyState = ({ title, message, cta }) => (
-  <div className="container mx-auto flex flex-col items-center justify-center px-4 py-24 text-center">
+  <div className="page-width flex flex-col items-center justify-center py-24 text-center">
     <Film className="mb-4 h-12 w-12 text-gray-300" />
-    <h1 className="text-xl font-semibold text-gray-800">{title}</h1>
+    <h1 className="page-title">{title}</h1>
     <p className="mt-2 max-w-md text-gray-500">{message}</p>
     <Link
       to={cta.to}
-      className="mt-6 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-500"
+      className="mt-6 primary-action"
     >
       {cta.label}
     </Link>

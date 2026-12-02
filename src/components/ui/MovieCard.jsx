@@ -21,7 +21,7 @@ const MovieCard = ({ item, mediaType = "movie", showReleaseDate = false }) => {
     : null;
 
   return (
-    <div className="group flex w-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-100 transition-shadow hover:shadow-lg">
+    <div className="group flex w-full flex-col overflow-hidden surface transition-shadow hover:shadow-md">
       <Link to={`/${mediaType}/${item.id}`} className="relative block overflow-hidden">
         {poster ? (
           <img

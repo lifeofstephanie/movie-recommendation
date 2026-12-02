@@ -5,7 +5,7 @@ import MovieCarousel from "./MovieCarousel";
 const UPCOMING_START = "2026-01-01";
 const UPCOMING_END = "2026-12-31";
 
-function MovieReleaseCarousel({ title, startDate, endDate, sortBy, emptyMessage, seeMoreTo = null }) {
+function MovieReleaseCarousel({ title, startDate, endDate, sortBy, emptyMessage, seeMoreTo = null, showReleaseDate = false }) {
   const { isLoading, error, data } = useQuery({
     queryKey: ["movieReleases", startDate, endDate, sortBy],
     queryFn: ({ signal }) => fetchMovieReleases({ startDate, endDate, sortBy, signal }),
@@ -20,6 +20,7 @@ function MovieReleaseCarousel({ title, startDate, endDate, sortBy, emptyMessage,
       isLoading={isLoading}
       error={error}
       seeMoreTo={seeMoreTo}
+      showReleaseDate={showReleaseDate}
       emptyMessage={emptyMessage}
     />
   );
@@ -44,6 +45,7 @@ export default function NewMovieReleases() {
       <MovieReleaseCarousel
         title="Upcoming Movies"
         seeMoreTo="/upcoming"
+        showReleaseDate
         startDate={upcomingStart < UPCOMING_START ? UPCOMING_START : upcomingStart}
         endDate={UPCOMING_END}
         sortBy="primary_release_date.asc"

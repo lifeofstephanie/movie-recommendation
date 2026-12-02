@@ -4,8 +4,8 @@ import MovieCardSkeleton from "./MovieCardSkeleton";
  * Skeleton for the movie/TV details page while data loads.
  */
 const DetailSkeleton = () => (
-  <div className="min-h-screen animate-pulse bg-white">
-    <div className="container px-4 py-6">
+  <div className="min-h-screen animate-pulse">
+    <div className="page-width py-8">
       <div className="h-[300px] w-[200px] rounded-lg bg-gray-200" />
 
       <div className="mt-6 space-y-4">

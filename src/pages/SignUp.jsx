@@ -65,7 +65,7 @@ export default function SignUp() {
   return (
     <AuthLayout title="Sign Up">
       <form onSubmit={handleSignup} className="space-y-6">
-        <div className="rounded-md shadow-sm space-y-2 text-black">
+        <div className="space-y-3">
           <div>
             <label htmlFor="full-name" className="sr-only">
               Full Name
@@ -76,7 +76,7 @@ export default function SignUp() {
               type="text"
               autoComplete="full-name"
               required
-              className="rounded-md relative block w-full px-3 py-2 border border-gray-700 placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm h-[50px]"
+              className="field block w-full"
               placeholder="Full Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -92,7 +92,7 @@ export default function SignUp() {
               type="email"
               autoComplete="email"
               required
-              className="rounded-md relative block w-full px-3 py-2 border border-gray-700 placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm h-[50px]"
+              className="field block w-full"
               placeholder="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -108,7 +108,7 @@ export default function SignUp() {
               type="password"
               autoComplete="current-password"
               required
-              className="rounded-md relative block w-full px-3 py-2 border border-gray-700 placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm h-[50px]"
+              className="field block w-full"
               placeholder="Password"
               value={password}
               onChange={handlePasswordChange}
@@ -135,7 +135,7 @@ export default function SignUp() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center">
             <input
               id="remember-me"
@@ -143,15 +143,15 @@ export default function SignUp() {
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-700 rounded bg-gray-800"
+              className="h-4 w-4 accent-blue-600"
             />
-            <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-300">
+            <label htmlFor="remember-me" className="ml-2 block whitespace-nowrap text-sm text-slate-700">
               Remember me
             </label>
           </div>
 
           <div className="text-sm">
-            <Link to="/forgot-password" className="font-medium text-blue-400 hover:text-blue-300">
+            <Link to="/forgot-password" className="font-semibold text-blue-700 hover:underline">
               Forgot your password?
             </Link>
           </div>
@@ -160,7 +160,7 @@ export default function SignUp() {
         <div>
           <button
             type="submit"
-            className="group relative w-full flex justify-center items-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+            className="primary-action w-full"
             disabled={isLoading}
           >
             {isLoading && <Icons.Spinner className="mr-2 h-4 w-4 animate-spin" />}
@@ -170,9 +170,9 @@ export default function SignUp() {
       </form>
 
       <div className="mt-6 text-center">
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-slate-600">
           Already have an account?{" "}
-          <Link to="/signin" className="font-medium text-blue-400 hover:text-blue-300">
+          <Link to="/signin" className="font-semibold text-blue-700 hover:underline">
             Sign In
           </Link>
         </p>

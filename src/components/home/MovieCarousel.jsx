@@ -1,106 +1,134 @@
-import { useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import MovieCard from "../ui/MovieCard";
 import MovieCardSkeleton from "../ui/MovieCardSkeleton";
 
-/**
- * Horizontal, scrollable row of MovieCards with a heading and arrows.
- * Shows skeleton placeholders while `isLoading`.
- *
- * Props:
- *  - title, items, mediaType
- *  - isLoading, error
- *  - seeMoreTo: route for the trailing "See More" card (null to hide)
- */
-const MovieCarousel = ({
+const arrowClass =
+  "grid h-9 w-9 place-items-center rounded-full border border-slate-300 text-slate-700 transition-colors hover:border-slate-500 hover:bg-white disabled:opacity-35 disabled:hover:border-slate-300 disabled:hover:bg-transparent";
+
+export default function MovieCarousel({
   title,
   items = [],
   mediaType = "movie",
   isLoading = false,
   error = null,
-  seeMoreTo = "/genres",
-  emptyMessage,
-}) => {
+  seeMoreTo = "/browse",
+  emptyMessage = "No titles to show.",
+  showReleaseDate = false,
+}) {
   const carouselRef = useRef(null);
-  const navigate = useNavigate();
+  const [edges, setEdges] = useState({ start: true, end: true });
 
-  const scrollBy = (delta) =>
-    carouselRef.current?.scrollBy({ left: delta, behavior: "smooth" });
+  const hasItems = items.length > 0;
+  const showRow = !error && (isLoading || hasItems);
+
+  useEffect(() => {
+    const row = carouselRef.current;
+    if (!row) return undefined;
+
+    const measure = () => {
+      const start = row.scrollLeft <= 1;
+      const end = row.scrollWidth - row.clientWidth - row.scrollLeft <= 1;
+      setEdges((previous) =>
+        previous.start === start && previous.end === end ? previous : { start, end }
+      );
+    };
+
+    measure();
+    row.addEventListener("scroll", measure, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(row);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+      row.removeEventListener("scroll", measure);
+    };
+  }, [showRow, isLoading, items.length]);
+
+  const scroll = (direction) => {
+    const row = carouselRef.current;
+    const firstCard = row?.firstElementChild;
+    if (!firstCard) return;
+    const cardWidth = firstCard.getBoundingClientRect().width;
+    const cardsPerPage = Math.max(1, Math.floor(row.clientWidth / (cardWidth + 16)));
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollBy({
+      left: direction * cardsPerPage * (cardWidth + 16),
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  };
 
   return (
-    <section className="py-10">
-      <div className="container relative mx-auto px-4">
-        <h2 className="mb-6 text-2xl font-bold text-gray-900 sm:text-3xl">
+    <section className="movie-shelf page-width py-8">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
+        <h2 className="display-type text-[clamp(2rem,4vw,3rem)] leading-tight text-[var(--ink)]">
           {title}
         </h2>
-
-        {error ? (
-          <p className="text-red-600">
-            Couldn't load {title.toLowerCase()}. Please try again later.
-          </p>
-        ) : !isLoading && items.length === 0 && emptyMessage ? (
-          <div className="flex flex-wrap items-center gap-4">
-            <p className="text-gray-600">{emptyMessage}</p>
-            {seeMoreTo && (
-              <Link to={seeMoreTo} className="font-medium text-blue-600 hover:underline">
-                See More
-              </Link>
-            )}
-          </div>
-        ) : (
-          <div className="relative">
-            <button
-              className="absolute left-0 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white/90 p-2 text-gray-800 shadow-md ring-1 ring-gray-200 hover:bg-white sm:block"
-              onClick={() => scrollBy(-320)}
-              aria-label={`Scroll ${title} left`}
+        <div className="flex items-center gap-4">
+          {seeMoreTo && (
+            <Link
+              to={seeMoreTo}
+              aria-label={`See more ${title.toLowerCase()}`}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap py-2 text-sm font-semibold text-blue-700 hover:underline"
             >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-
-            <div
-              ref={carouselRef}
-              className="flex space-x-4 overflow-x-scroll scrollbar-hide py-2"
-            >
-              {isLoading
-                ? Array.from({ length: 7 }).map((_, i) => (
-                    <div key={i} className="min-w-[220px] max-w-[220px]">
-                      <MovieCardSkeleton />
-                    </div>
-                  ))
-                : items.map((item) => (
-                    <div
-                      key={`${item.mediaType || mediaType}-${item.id}`}
-                      className="min-w-[220px] max-w-[220px]"
-                    >
-                      <MovieCard item={item} mediaType={item.mediaType || mediaType} />
-                    </div>
-                  ))}
-
-              {!isLoading && seeMoreTo && (
-                <div className="flex min-w-[220px] max-w-[220px] items-center justify-center">
-                  <button
-                    onClick={() => navigate(seeMoreTo)}
-                    className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-500"
-                  >
-                    See More
-                  </button>
-                </div>
-              )}
+              See More <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          )}
+          {!isLoading && !error && hasItems && (!edges.start || !edges.end) && (
+            <div className="hidden gap-2 sm:flex">
+              <button
+                type="button"
+                className={arrowClass}
+                disabled={edges.start}
+                onClick={() => scroll(-1)}
+                aria-label={`Scroll ${title} left`}
+              >
+                <ChevronLeft aria-hidden="true" className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                className={arrowClass}
+                disabled={edges.end}
+                onClick={() => scroll(1)}
+                aria-label={`Scroll ${title} right`}
+              >
+                <ChevronRight aria-hidden="true" className="h-5 w-5" />
+              </button>
             </div>
-
-            <button
-              className="absolute right-0 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white/90 p-2 text-gray-800 shadow-md ring-1 ring-gray-200 hover:bg-white sm:block"
-              onClick={() => scrollBy(320)}
-              aria-label={`Scroll ${title} right`}
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
+
+      {error ? (
+        <p className="text-sm text-red-700">
+          Couldn't load {title.toLowerCase()}. Please try again later.
+        </p>
+      ) : showRow ? (
+        <div
+          ref={carouselRef}
+          className="scrollbar-hide -mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-4 pt-1"
+        >
+          {isLoading
+            ? Array.from({ length: 7 }, (_, index) => (
+                <div key={index} className="movie-shelf-card">
+                  <MovieCardSkeleton />
+                </div>
+              ))
+            : items.map((item) => (
+                <div key={`${item.mediaType || mediaType}-${item.id}`} className="movie-shelf-card">
+                  <MovieCard
+                    item={item}
+                    mediaType={item.mediaType || mediaType}
+                    showReleaseDate={showReleaseDate}
+                  />
+                </div>
+              ))}
+        </div>
+      ) : (
+        <p className="text-sm text-slate-600">{emptyMessage}</p>
+      )}
     </section>
   );
-};
-
-export default MovieCarousel;
+}

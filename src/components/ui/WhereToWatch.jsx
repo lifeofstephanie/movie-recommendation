@@ -44,13 +44,13 @@ const WhereToWatch = ({ providers }) => {
   const hasAny = GROUPS.some(({ key }) => data[key]?.length);
 
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
+    <div className="surface p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-gray-900">Where to Watch</h2>
+        <h2 className="display-type text-2xl">Where to Watch</h2>
         <select
           value={region}
           onChange={(e) => setRegion(e.target.value)}
-          className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm font-medium text-gray-700 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="field"
           aria-label="Select region"
         >
           {regions.map((r) => (

@@ -35,11 +35,11 @@ const Watchlist = () => {
   const visibleItems = matches.slice(offset, offset + PAGE_SIZE);
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="mb-6 text-3xl font-bold text-gray-900">My Watchlist</h1>
+    <div className="page-content">
+      <h1 className="page-title">My Watchlist</h1>
 
       {/* Tabs */}
-      <div className="mb-8 flex flex-wrap gap-2 border-b border-gray-200">
+      <div className="mb-8 flex flex-wrap gap-2 border-b border-[var(--border-color)]">
         {CATEGORIES.map(({ id, label }) => (
           <button
             key={id}
@@ -68,11 +68,11 @@ const Watchlist = () => {
         placeholder={`Search ${category.label.toLowerCase()}...`}
         value={search}
         onChange={(event) => updateSection({ search: event.target.value, page: 1 })}
-        className="mb-6 w-full rounded-lg border border-gray-300 px-3 py-2 sm:max-w-sm"
+        className="field mb-6 w-full sm:max-w-sm"
       />
 
       {visibleItems.length > 0 ? (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <div className="collection-grid">
           {visibleItems.map((item) => (
             <MovieCard
               key={`${item.mediaType}-${item.id}`}
@@ -84,7 +84,7 @@ const Watchlist = () => {
       ) : query ? (
         <p className="text-gray-600">No titles match your search.</p>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 py-20 text-center">
+        <div className="flex flex-col items-center justify-center surface py-20 text-center">
           <Film className="mb-4 h-12 w-12 text-gray-300" />
           <p className="text-lg font-medium text-gray-700">Nothing here yet</p>
           <p className="mt-1 text-sm text-gray-500">
@@ -92,7 +92,7 @@ const Watchlist = () => {
           </p>
           <Link
             to="/"
-            className="mt-5 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-500"
+            className="mt-5 primary-action"
           >
             Discover movies
           </Link>
