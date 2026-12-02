@@ -147,7 +147,7 @@ const MovieDetails = () => {
       {/* Trailer + where to watch */}
       {(trailerKey || hasProviders) && (
         <section className="page-width py-10">
-          <div className="grid gap-8 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             {trailerKey && (
               <div className="lg:col-span-2">
                 <h2 className="display-type mb-4 text-3xl">Trailer</h2>

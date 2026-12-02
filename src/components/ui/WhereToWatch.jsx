@@ -45,12 +45,12 @@ const WhereToWatch = ({ providers }) => {
 
   return (
     <div className="surface p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="display-type text-2xl">Where to Watch</h2>
         <select
           value={region}
           onChange={(e) => setRegion(e.target.value)}
-          className="field"
+          className="field min-w-0 max-w-full"
           aria-label="Select region"
         >
           {regions.map((r) => (

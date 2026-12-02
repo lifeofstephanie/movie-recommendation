@@ -228,7 +228,7 @@ export const Profile = () => {
         isOpen={isModalOpen}
         onRequestClose={() => setIsModalOpen(false)}
         contentLabel="Edit or Delete Image"
-        className="mx-auto mt-20 w-80 rounded-2xl bg-white p-6 shadow-lg"
+        className="mx-auto mt-20 w-[calc(100%-2rem)] max-w-xs rounded-2xl bg-white p-6 shadow-lg"
         overlayClassName="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-[100]"
       >
         <h2 className="mb-4 text-lg font-bold">Edit Profile Picture</h2>

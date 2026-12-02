@@ -111,6 +111,7 @@ const WatchlistButton = ({ item, mediaType = "movie", variant = "full" }) => {
       <button
         ref={btnRef}
         data-saved={isCompact ? Boolean(status) : undefined}
+        aria-label={isCompact && !status ? "Add to Watchlist" : undefined}
         onClick={handleTrigger}
         className={
           isCompact
@@ -126,7 +127,7 @@ const WatchlistButton = ({ item, mediaType = "movie", variant = "full" }) => {
         {isCompact && !status ? (
           <>
             <span aria-hidden="true" className="sm:hidden">Save</span>
-            <span className="sr-only sm:not-sr-only sm:truncate">Add to Watchlist</span>
+            <span className="hidden truncate sm:block">Add to Watchlist</span>
           </>
         ) : (
           <span className="truncate">{status ? statusLabel : "Add to Watchlist"}</span>
