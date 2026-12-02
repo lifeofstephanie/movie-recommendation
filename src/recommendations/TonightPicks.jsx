@@ -5,11 +5,11 @@ import { useRecommendations } from "./useRecommendations";
 
 const timeOptions = [45, 90, 120, 180];
 
-export default function TonightPicks({ onMyServices, id }) {
+export default function TonightPicks({ id }) {
   const [maxRuntime, setMaxRuntime] = useState(120);
   const { recommendations, isLoading, isError, usingServices } = useRecommendations({
     limit: 3,
-    onMyServices,
+    onMyServices: true,
     maxRuntime,
   });
 

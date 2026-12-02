@@ -12,7 +12,7 @@ const PAGE_SIZE = 15;
 const Recommendations = () => {
   const [page, setPage] = useState(1);
   const [showTonight, setShowTonight] = useState(false);
-  const [onMyServices, setOnMyServices] = useState(true);
+  const [onMyServices, setOnMyServices] = useState(false);
   const {
     recommendations, topGenreNames, hasSignal, isLoggedIn, isLoading,
     isError, hasServices, usingServices,
@@ -70,13 +70,13 @@ const Recommendations = () => {
           <button
             type="button"
             aria-pressed={usingServices}
-            className={usingServices ? "primary-action" : "secondary-action"}
+            className="filter-choice"
             onClick={() => {
               setOnMyServices((enabled) => !enabled);
               setPage(1);
             }}
           >
-            My Services only
+            On my services
           </button>
         )}
         <button
@@ -94,7 +94,7 @@ const Recommendations = () => {
         </Link>
       </div>
 
-      {showTonight && <TonightPicks id="tonight-picks" onMyServices={onMyServices} />}
+      {showTonight && <TonightPicks id="tonight-picks" />}
 
       {isError && (
         <p role="alert" className="mb-4 text-sm text-red-700">Some recommendations couldn’t load. Try refreshing the page.</p>
@@ -118,7 +118,7 @@ const Recommendations = () => {
       ) : (
         <p className="py-16 text-center text-gray-500">
           {usingServices
-            ? "No new recommendations on your selected services. Turn off My Services only to see more picks."
+            ? "No new recommendations on your selected services. Turn off On my services to see all recommendations."
             : "No new recommendations right now. Try adding more titles to your watchlist."}
         </p>
       )}

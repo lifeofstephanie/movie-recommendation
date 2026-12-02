@@ -37,7 +37,7 @@ const normalize = (counts) => {
   return out;
 };
 
-export function useRecommendations({ limit, onMyServices = true, maxRuntime } = {}) {
+export function useRecommendations({ limit, onMyServices = false, maxRuntime } = {}) {
   const { user } = useAuth();
   const { lists } = useWatchlist();
   const { region, providerIds } = useStreamingPreferences();
