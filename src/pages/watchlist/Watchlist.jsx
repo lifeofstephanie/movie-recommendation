@@ -3,22 +3,36 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Film } from "lucide-react";
 import { CATEGORIES, useWatchlist } from "../../watchlist/WatchlistContext";
 import MovieCard from "../../components/ui/MovieCard";
+import Pagination from "../../components/ui/Pagination";
+
+const PAGE_SIZE = 15;
 
 const Watchlist = () => {
   const { lists, counts } = useWatchlist();
   const [params, setParams] = useSearchParams();
 
-  const initial = CATEGORIES.some((c) => c.id === params.get("tab"))
-    ? params.get("tab")
-    : CATEGORIES[0].id;
-  const [active, setActive] = useState(initial);
+  const tab = params.get("tab");
+  const category = CATEGORIES.find(({ id }) => id === tab) ?? CATEGORIES[0];
+  const active = category.id;
+  const [sectionState, setSectionState] = useState({});
+  const { search = "", page = 1 } = sectionState[active] ?? {};
 
-  const selectTab = (id) => {
-    setActive(id);
-    setParams({ tab: id }, { replace: true });
+  const updateSection = (changes) => {
+    setSectionState((previous) => ({
+      ...previous,
+      [active]: { ...previous[active], ...changes },
+    }));
   };
 
   const items = lists[active] || [];
+  const query = search.trim().toLowerCase();
+  const matches = items.filter((item) =>
+    (item.title || item.name || "Untitled").toLowerCase().includes(query)
+  );
+  const totalPages = Math.ceil(matches.length / PAGE_SIZE);
+  const currentPage = Math.min(page, Math.max(1, totalPages));
+  const offset = (currentPage - 1) * PAGE_SIZE;
+  const visibleItems = matches.slice(offset, offset + PAGE_SIZE);
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -29,7 +43,7 @@ const Watchlist = () => {
         {CATEGORIES.map(({ id, label }) => (
           <button
             key={id}
-            onClick={() => selectTab(id)}
+            onClick={() => setParams({ tab: id }, { replace: true })}
             className={`relative -mb-px flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors ${
               active === id
                 ? "border-b-2 border-blue-600 text-blue-600"
@@ -48,9 +62,18 @@ const Watchlist = () => {
         ))}
       </div>
 
-      {items.length > 0 ? (
+      <input
+        type="search"
+        aria-label={`Search ${category.label}`}
+        placeholder={`Search ${category.label.toLowerCase()}...`}
+        value={search}
+        onChange={(event) => updateSection({ search: event.target.value, page: 1 })}
+        className="mb-6 w-full rounded-lg border border-gray-300 px-3 py-2 sm:max-w-sm"
+      />
+
+      {visibleItems.length > 0 ? (
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <MovieCard
               key={`${item.mediaType}-${item.id}`}
               item={item}
@@ -58,6 +81,8 @@ const Watchlist = () => {
             />
           ))}
         </div>
+      ) : query ? (
+        <p className="text-gray-600">No titles match your search.</p>
       ) : (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 py-20 text-center">
           <Film className="mb-4 h-12 w-12 text-gray-300" />
@@ -73,6 +98,11 @@ const Watchlist = () => {
           </Link>
         </div>
       )}
+      <Pagination
+        page={currentPage}
+        totalPages={totalPages}
+        onPageChange={(nextPage) => updateSection({ page: nextPage })}
+      />
     </div>
   );
 };

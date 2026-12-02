@@ -9,9 +9,12 @@ import WatchlistButton from "./WatchlistButton";
  *  - item: raw TMDB movie/tv object (or a normalized watchlist item)
  *  - mediaType: "movie" | "tv"
  */
-const MovieCard = ({ item, mediaType = "movie" }) => {
+const MovieCard = ({ item, mediaType = "movie", showReleaseDate = false }) => {
   const title = item.title || item.name || "Untitled";
-  const year = (item.release_date || item.first_air_date || item.date || "").slice(0, 4);
+  const date = item.release_date || item.first_air_date || item.date;
+  const dateLabel = date && (showReleaseDate
+    ? new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { dateStyle: "medium" })
+    : date.slice(0, 4));
   const rating = item.vote_average != null ? Number(item.vote_average).toFixed(1) : null;
   const poster = item.poster_path
     ? `https://image.tmdb.org/t/p/w300${item.poster_path}`
@@ -45,7 +48,7 @@ const MovieCard = ({ item, mediaType = "movie" }) => {
             {title}
           </h3>
         </Link>
-        {year && <p className="mt-0.5 text-xs text-gray-500">{year}</p>}
+        {dateLabel && <time dateTime={date} className="mt-0.5 text-xs text-gray-500">{dateLabel}</time>}
       </div>
 
       <div className="overflow-hidden rounded-b-xl">

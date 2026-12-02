@@ -95,6 +95,27 @@ const HamburgerMenu = () => {
 
               <li>
                 <NavLink
+                  to="/upcoming"
+                  onClick={handleLinkClick}
+                  className={({ isActive }) => (isActive ? "font-bold" : "")}
+                >
+                  {({ isActive }) => (
+                    <>
+                      Upcoming
+                      <div
+                        className={
+                          isActive
+                            ? "w-[30px] h-[2px] rounded-[10px] bg-blue-700 mt-1"
+                            : "hidden"
+                        }
+                      ></div>
+                    </>
+                  )}
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
                   to="/recommendations"
                   onClick={handleLinkClick}
                   className={({ isActive }) => (isActive ? "font-bold" : "")}

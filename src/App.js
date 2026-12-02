@@ -8,6 +8,7 @@ import MovieDetails from "./pages/MovieDetails";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Signin from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
+import UpcomingMovies from "./pages/UpcomingMovies";
 import MoviesList from "./pages/Genres";
 import { ToastContainer } from "react-toastify";
 import { Profile } from "./pages/profile";
@@ -42,6 +43,7 @@ function App() {
                   <Route path="/movie/:id" element={<MovieDetails />} />
                   <Route path="/signin" element={<Signin />} />
                   <Route path="/signup" element={<SignUp />} />
+                  <Route path="/upcoming" element={<UpcomingMovies />} />
                   <Route path="/genres" element={<MoviesList />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/watchlist" element={<Watchlist />} />

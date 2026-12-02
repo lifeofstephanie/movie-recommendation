@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import ClearIcon from "@mui/icons-material/Clear";
 import MovieCard from "../components/ui/MovieCard";
 import MovieCardSkeleton from "../components/ui/MovieCardSkeleton";
+import Pagination from "../components/ui/Pagination";
+import { formatDate, TMDB_MAX_PAGES } from "../utils/tmdb";
 
 const API_KEY = process.env.REACT_APP_BEARER_API_KEY;
 const BASE_URL = "https://api.themoviedb.org/3";
@@ -18,23 +20,32 @@ const fetchGenres = async () => {
 };
 
 const fetchMoviesAndSeries = async (
-  page = 1,
-  type = "movie",
-  searchQuery = "",
-  genreIds = []
+  page,
+  type,
+  searchQuery,
+  genreIds,
+  today,
+  signal
 ) => {
-  let url = searchQuery
-    ? `${BASE_URL}/search/${type}?page=${page}&query=${searchQuery}`
-    : `${BASE_URL}/discover/${type}?page=${page}`;
+  const isSeries = type === "tv";
+  const dateField = isSeries ? "first_air_date" : "release_date";
+  const filterField = isSeries ? dateField : "primary_release_date";
+  const params = new URLSearchParams({ page });
 
-  if (genreIds.length > 0) {
-    url += `&with_genres=${genreIds.join(",")}`;
+  if (searchQuery) {
+    params.set("query", searchQuery);
+  } else {
+    params.set("sort_by", `${filterField}.desc`);
+    params.set(`${filterField}.lte`, today);
+    if (genreIds.length > 0) params.set("with_genres", genreIds.join(","));
   }
 
-  const contentResponse = await fetch(url, {
+  const endpoint = searchQuery ? "search" : "discover";
+  const contentResponse = await fetch(`${BASE_URL}/${endpoint}/${type}?${params}`, {
     headers: {
       Authorization: `Bearer ${API_KEY}`,
     },
+    signal,
   });
 
   if (!contentResponse.ok) {
@@ -43,8 +54,10 @@ const fetchMoviesAndSeries = async (
 
   const contentData = await contentResponse.json();
   return {
-    content: contentData.results,
-    totalPages: contentData.total_pages,
+    content: contentData.results.filter(
+      (item) => item[dateField] && item[dateField] <= today
+    ),
+    totalPages: Math.min(contentData.total_pages, TMDB_MAX_PAGES),
   };
 };
 
@@ -55,6 +68,7 @@ function MoviesAndSeries() {
   const [contentType, setContentType] = useState("movie");
   const [selectedGenres, setSelectedGenres] = useState([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const today = formatDate(new Date());
 
   const { data: genres } = useQuery({
     queryKey: ["genres"],
@@ -72,20 +86,22 @@ function MoviesAndSeries() {
       contentType,
       searchQuery,
       selectedGenres,
+      today,
     ],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       fetchMoviesAndSeries(
         currentPage,
         contentType,
         searchQuery,
-        selectedGenres
+        selectedGenres,
+        today,
+        signal
       ),
-    keepPreviousData: true,
   });
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, selectedGenres]);
+  }, [searchQuery, selectedGenres, contentType]);
 
   const handleSearchInputChange = (e) => {
     setSearchInput(e.target.value);
@@ -96,7 +112,7 @@ function MoviesAndSeries() {
   };
 
   const handleSearchButtonClick = () => {
-    setSearchQuery(searchInput);
+    setSearchQuery(searchInput.trim());
   };
 
   const handleClearSearch = () => {
@@ -104,11 +120,6 @@ function MoviesAndSeries() {
     setSearchQuery("");
   };
 
-  const handlePageChange = (newPage) => {
-    if (newPage > 0 && newPage <= data?.totalPages) {
-      setCurrentPage(newPage);
-    }
-  };
   const MovieToggle = () => {
     setContentType("movie");
   };
@@ -230,25 +241,11 @@ function MoviesAndSeries() {
         {!queryLoading && data?.content?.length === 0 && (
           <p className="mt-10 text-center text-gray-500">No results found.</p>
         )}
-        <div className="flex justify-between items-center mt-8">
-          <button
-            onClick={() => handlePageChange(currentPage - 1)}
-            disabled={currentPage === 1}
-            className="px-4 py-2 bg-gray-500 text-white rounded-lg disabled:bg-gray-300"
-          >
-            Previous
-          </button>
-          <span className="text-lg font-semibold">
-            Page {currentPage} of {data?.totalPages ?? 1}
-          </span>
-          <button
-            onClick={() => handlePageChange(currentPage + 1)}
-            disabled={currentPage === data?.totalPages}
-            className="px-4 py-2 bg-gray-500 text-white rounded-lg disabled:bg-gray-300"
-          >
-            Next
-          </button>
-        </div>
+        <Pagination
+          page={currentPage}
+          totalPages={data?.totalPages ?? 0}
+          onPageChange={setCurrentPage}
+        />
       </div>
     </div>
   );

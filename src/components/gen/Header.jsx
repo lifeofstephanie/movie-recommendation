@@ -63,6 +63,11 @@ const Header = () => {
               </NavLink>
             </li>
             <li>
+              <NavLink to="/upcoming" className={navLinkClass}>
+                Upcoming
+              </NavLink>
+            </li>
+            <li>
               <NavLink to="/recommendations" className={navLinkClass}>
                 For You
               </NavLink>

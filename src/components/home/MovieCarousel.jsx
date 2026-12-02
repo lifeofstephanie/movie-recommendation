@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import MovieCard from "../ui/MovieCard";
 import MovieCardSkeleton from "../ui/MovieCardSkeleton";
@@ -20,6 +20,7 @@ const MovieCarousel = ({
   isLoading = false,
   error = null,
   seeMoreTo = "/genres",
+  emptyMessage,
 }) => {
   const carouselRef = useRef(null);
   const navigate = useNavigate();
@@ -38,6 +39,15 @@ const MovieCarousel = ({
           <p className="text-red-600">
             Couldn't load {title.toLowerCase()}. Please try again later.
           </p>
+        ) : !isLoading && items.length === 0 && emptyMessage ? (
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="text-gray-600">{emptyMessage}</p>
+            {seeMoreTo && (
+              <Link to={seeMoreTo} className="font-medium text-blue-600 hover:underline">
+                See More
+              </Link>
+            )}
+          </div>
         ) : (
           <div className="relative">
             <button
