@@ -1,3 +1,4 @@
+import AudienceReviews from "../components/ui/AudienceReviews";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { Star, Calendar, Tv, Activity } from "lucide-react";
@@ -162,6 +163,8 @@ const TVSeriesDetails = () => {
           </div>
         </section>
       )}
+
+      <AudienceReviews key={id} id={id} mediaType="tv" />
 
       {recData?.results?.length > 0 && (
         <MovieCarousel

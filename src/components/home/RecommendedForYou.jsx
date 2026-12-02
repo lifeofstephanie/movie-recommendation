@@ -6,7 +6,7 @@ import MovieCarousel from "./MovieCarousel";
  * logged in and has enough Watched/Watching history to work from.
  */
 export default function RecommendedForYou() {
-  const { recommendations, hasSignal, isLoading } = useRecommendations({
+  const { recommendations, hasSignal, isLoading, isError } = useRecommendations({
     limit: 18,
   });
 
@@ -17,6 +17,7 @@ export default function RecommendedForYou() {
       title="Recommended for You"
       items={recommendations}
       isLoading={isLoading}
+      error={isError}
       seeMoreTo="/recommendations"
     />
   );

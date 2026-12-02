@@ -4,20 +4,10 @@ import { ChevronDown } from "lucide-react";
 import MovieCard from "../components/ui/MovieCard";
 import MovieCardSkeleton from "../components/ui/MovieCardSkeleton";
 import Pagination from "../components/ui/Pagination";
-import { formatDate, TMDB_MAX_PAGES } from "../utils/tmdb";
-
-const API_KEY = process.env.REACT_APP_BEARER_API_KEY;
-const BASE_URL = "https://api.themoviedb.org/3";
-
-const fetchGenres = async () => {
-  const response = await fetch(`${BASE_URL}/genre/movie/list`, {
-    headers: {
-      Authorization: `Bearer ${API_KEY}`,
-    },
-  });
-  const data = await response.json();
-  return data.genres;
-};
+import StreamingFilters from "../streaming/StreamingFilters";
+import { useStreamingPreferences } from "../streaming/StreamingPreferences";
+import { streamingFilters } from "../streaming/tmdbStreaming";
+import { fetchTmdb, formatDate, TMDB_MAX_PAGES } from "../utils/tmdb";
 
 const fetchMoviesAndSeries = async (
   page,
@@ -25,6 +15,7 @@ const fetchMoviesAndSeries = async (
   searchQuery,
   genreIds,
   today,
+  availability,
   signal
 ) => {
   const isSeries = type === "tv";
@@ -38,21 +29,11 @@ const fetchMoviesAndSeries = async (
     params.set("sort_by", `${filterField}.desc`);
     params.set(`${filterField}.lte`, today);
     if (genreIds.length > 0) params.set("with_genres", genreIds.join(","));
+    for (const [key, value] of Object.entries(availability)) params.set(key, value);
   }
 
   const endpoint = searchQuery ? "search" : "discover";
-  const contentResponse = await fetch(`${BASE_URL}/${endpoint}/${type}?${params}`, {
-    headers: {
-      Authorization: `Bearer ${API_KEY}`,
-    },
-    signal,
-  });
-
-  if (!contentResponse.ok) {
-    throw new Error("Failed to fetch content.");
-  }
-
-  const contentData = await contentResponse.json();
+  const contentData = await fetchTmdb(`${endpoint}/${type}`, params, signal);
   return {
     content: contentData.results.filter(
       (item) => item[dateField] && item[dateField] <= today
@@ -68,11 +49,18 @@ function MoviesAndSeries() {
   const [contentType, setContentType] = useState("movie");
   const [selectedGenres, setSelectedGenres] = useState([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [availabilityMode, setAvailabilityMode] = useState("all");
+  const { region, providerIds } = useStreamingPreferences();
+  const availability = searchQuery ? {} : streamingFilters(availabilityMode, region, providerIds);
+  const needsServices = !searchQuery && availabilityMode === "services" && !providerIds.length;
   const today = formatDate(new Date());
 
   const { data: genres } = useQuery({
-    queryKey: ["genres"],
-    queryFn: fetchGenres,
+    queryKey: ["genres", contentType],
+    queryFn: async ({ signal }) => {
+      const { genres } = await fetchTmdb(`genre/${contentType}/list`, {}, signal);
+      return genres;
+    },
   });
 
   const {
@@ -87,7 +75,9 @@ function MoviesAndSeries() {
       searchQuery,
       selectedGenres,
       today,
+      availability,
     ],
+    enabled: !needsServices,
     queryFn: ({ signal }) =>
       fetchMoviesAndSeries(
         currentPage,
@@ -95,13 +85,14 @@ function MoviesAndSeries() {
         searchQuery,
         selectedGenres,
         today,
+        availability,
         signal
       ),
   });
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, selectedGenres, contentType]);
+  }, [searchQuery, selectedGenres, contentType, availabilityMode, region, providerIds]);
 
   const submitSearch = (event) => {
     event.preventDefault();
@@ -120,14 +111,6 @@ function MoviesAndSeries() {
         : [...prevGenres, genreId]
     );
   };
-
-  if (isError) {
-    return (
-      <p role="alert" className="page-content text-red-700">
-        Failed to load content.
-      </p>
-    );
-  }
 
   return (
     <div className="relative">
@@ -157,7 +140,11 @@ function MoviesAndSeries() {
                 type="button"
                 aria-pressed={contentType === type}
                 className={contentType === type ? "primary-action" : "secondary-action"}
-                onClick={() => setContentType(type)}
+                onClick={() => {
+                  if (type === contentType) return;
+                  setContentType(type);
+                  setSelectedGenres([]);
+                }}
               >
                 {type === "movie" ? "Movies" : "Series"}
               </button>
@@ -190,23 +177,34 @@ function MoviesAndSeries() {
             </div>
           </div>
         </div>
-        <div className="collection-grid">
-          {queryLoading || !data
-            ? Array.from({ length: 15 }).map((_, i) => (
-                <MovieCardSkeleton key={i} />
-              ))
-            : data.content?.map((item) => (
-                <MovieCard key={item.id} item={item} mediaType={contentType} />
-              ))}
-        </div>
-        {!queryLoading && data?.content?.length === 0 && (
-          <p className="mt-10 text-center text-gray-500">No results found.</p>
-        )}
-        <Pagination
-          page={currentPage}
-          totalPages={data?.totalPages ?? 0}
-          onPageChange={setCurrentPage}
+        <StreamingFilters
+          mode={availabilityMode}
+          onModeChange={setAvailabilityMode}
+          searching={Boolean(searchQuery)}
         />
+        {needsServices ? (
+          <p className="text-slate-600">Choose a streaming service to see titles you can watch.</p>
+        ) : isError ? (
+          <p role="alert" className="text-red-700">Failed to load content. Try changing your filters or refreshing the page.</p>
+        ) : (
+          <>
+            <div className="collection-grid">
+              {queryLoading
+                ? Array.from({ length: 15 }, (_, i) => <MovieCardSkeleton key={i} />)
+                : data?.content.map((item) => (
+                    <MovieCard key={item.id} item={item} mediaType={contentType} />
+                  ))}
+            </div>
+            {!queryLoading && data?.content.length === 0 && (
+              <p className="mt-10 text-center text-slate-600">No titles matched your filters.</p>
+            )}
+            <Pagination
+              page={currentPage}
+              totalPages={data?.totalPages ?? 0}
+              onPageChange={setCurrentPage}
+            />
+          </>
+        )}
       </div>
     </div>
   );

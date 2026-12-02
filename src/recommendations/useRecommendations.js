@@ -1,6 +1,9 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthContext";
+import { useStreamingPreferences } from "../streaming/StreamingPreferences";
+import { streamingFilters } from "../streaming/tmdbStreaming";
+import { fetchTmdb, formatDate } from "../utils/tmdb";
 import { useWatchlist } from "../watchlist/WatchlistContext";
 
 /**
@@ -15,10 +18,6 @@ import { useWatchlist } from "../watchlist/WatchlistContext";
  *    profile (plus a small rating tie-breaker). Titles already in any watchlist
  *    category are removed.
  */
-
-const API_KEY = process.env.REACT_APP_BEARER_API_KEY;
-const headers = { Authorization: `Bearer ${API_KEY}` };
-const tmdb = (url) => fetch(url, { headers }).then((res) => res.json());
 
 const TOP_GENRE_COUNT = 3;
 const WEIGHTS = { watched: 2, watching: 1 };
@@ -38,9 +37,13 @@ const normalize = (counts) => {
   return out;
 };
 
-export function useRecommendations({ limit } = {}) {
+export function useRecommendations({ limit, onMyServices = true, maxRuntime } = {}) {
   const { user } = useAuth();
   const { lists } = useWatchlist();
+  const { region, providerIds } = useStreamingPreferences();
+  const usingServices = onMyServices && providerIds.length > 0;
+  const availability = streamingFilters(usingServices ? "services" : "all", region, providerIds);
+  const today = usingServices || maxRuntime ? formatDate(new Date()) : null;
 
   // 1. Signal: watched + watching only.
   const signal = useMemo(
@@ -70,37 +73,39 @@ export function useRecommendations({ limit } = {}) {
     signal.length > 0 && (topMovieGenres.length > 0 || topTvGenres.length > 0);
 
   // 3. Candidate generation via /discover.
+  const discover = (type, genres, signal) => {
+    const dateField = type === "tv" ? "first_air_date" : "primary_release_date";
+    return fetchTmdb(`discover/${type}`, {
+      sort_by: "popularity.desc",
+      "vote_count.gte": 100,
+      with_genres: genres.join("|"),
+      ...(today ? { [`${dateField}.lte`]: today } : {}),
+      ...(maxRuntime ? { "with_runtime.gte": 1, "with_runtime.lte": maxRuntime } : {}),
+      ...availability,
+    }, signal);
+  };
+
   const movieQuery = useQuery({
-    queryKey: ["rec-discover-movie", topMovieGenres],
-    queryFn: () =>
-      tmdb(
-        `https://api.themoviedb.org/3/discover/movie?language=en-US&sort_by=popularity.desc&vote_count.gte=100&with_genres=${topMovieGenres.join(
-          "|"
-        )}&page=1`
-      ),
-    enabled: topMovieGenres.length > 0,
+    queryKey: ["rec-discover-movie", topMovieGenres, availability, today, maxRuntime],
+    queryFn: ({ signal }) => discover("movie", topMovieGenres, signal),
+    enabled: Boolean(user) && topMovieGenres.length > 0,
     staleTime: TEN_MIN,
   });
 
   const tvQuery = useQuery({
-    queryKey: ["rec-discover-tv", topTvGenres],
-    queryFn: () =>
-      tmdb(
-        `https://api.themoviedb.org/3/discover/tv?language=en-US&sort_by=popularity.desc&vote_count.gte=100&with_genres=${topTvGenres.join(
-          "|"
-        )}&page=1`
-      ),
-    enabled: topTvGenres.length > 0,
+    queryKey: ["rec-discover-tv", topTvGenres, availability, today, maxRuntime],
+    queryFn: ({ signal }) => discover("tv", topTvGenres, signal),
+    enabled: Boolean(user) && topTvGenres.length > 0,
     staleTime: TEN_MIN,
   });
 
   // Genre id -> name, for the "Because you like…" chips.
   const genreNamesQuery = useQuery({
     queryKey: ["rec-genre-names"],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const [m, t] = await Promise.all([
-        tmdb("https://api.themoviedb.org/3/genre/movie/list?language=en-US"),
-        tmdb("https://api.themoviedb.org/3/genre/tv/list?language=en-US"),
+        fetchTmdb("genre/movie/list", {}, signal),
+        fetchTmdb("genre/tv/list", {}, signal),
       ]);
       const map = {};
       [...(m.genres || []), ...(t.genres || [])].forEach((g) => {
@@ -108,8 +113,11 @@ export function useRecommendations({ limit } = {}) {
       });
       return map;
     },
+    enabled: Boolean(user) && hasSignal,
     staleTime: 1000 * 60 * 60,
   });
+
+  const genreNames = genreNamesQuery.data;
 
   // 4. Score, filter out owned titles, rank.
   const recommendations = useMemo(() => {
@@ -141,8 +149,17 @@ export function useRecommendations({ limit } = {}) {
     }
 
     pool.sort((a, b) => b.__score - a.__score);
-    return limit ? pool.slice(0, limit) : pool;
-  }, [movieQuery.data, tvQuery.data, movieGenres, tvGenres, lists, limit]);
+    const ranked = limit ? pool.slice(0, limit) : pool;
+    if (!maxRuntime || !genreNames) return ranked;
+
+    return ranked.map((item) => {
+      const affinity = item.mediaType === "tv" ? tvFrac : movieFrac;
+      const strongestGenre = (item.genre_ids || []).reduce((best, id) =>
+        (affinity[id] || 0) > (affinity[best] || 0) ? id : best, null
+      );
+      return { ...item, matchedGenre: genreNames[strongestGenre] };
+    });
+  }, [movieQuery.data, tvQuery.data, movieGenres, tvGenres, lists, limit, maxRuntime, genreNames]);
 
   // Top overall genres (combined) as names.
   const topGenreNames = useMemo(() => {
@@ -163,5 +180,8 @@ export function useRecommendations({ limit } = {}) {
     hasSignal: Boolean(user) && hasSignal,
     isLoggedIn: Boolean(user),
     isLoading: movieQuery.isLoading || tvQuery.isLoading,
+    isError: movieQuery.isError || tvQuery.isError,
+    hasServices: providerIds.length > 0,
+    usingServices,
   };
 }

@@ -24,9 +24,9 @@ export function formatDate(date) {
   return `${year}-${month}-${day}`;
 }
 
-async function fetchMoviePage(path, params, signal) {
+export async function fetchTmdb(path, params, signal) {
   const response = await fetch(
-    `https://api.themoviedb.org/3/${path}?${params}`,
+    `https://api.themoviedb.org/3/${path}?${new URLSearchParams(params)}`,
     {
       headers: { Authorization: `Bearer ${process.env.REACT_APP_BEARER_API_KEY}` },
       signal,
@@ -52,7 +52,7 @@ export async function fetchMovieReleases({
   });
   if (endDate) params.set("primary_release_date.lte", endDate);
 
-  const { results, total_pages } = await fetchMoviePage("discover/movie", params, signal);
+  const { results, total_pages } = await fetchTmdb("discover/movie", params, signal);
   return {
     results: results.filter(({ release_date }) =>
       release_date >= startDate && (!endDate || release_date <= endDate)
@@ -64,8 +64,10 @@ export async function fetchMovieReleases({
 export async function searchUpcomingMovies({ query, startDate, endDate, signal }) {
   const fetchPage = (page) => {
     const params = new URLSearchParams({ query, page });
-    if (endDate) params.set("primary_release_year", endDate.slice(0, 4));
-    return fetchMoviePage("search/movie", params, signal);
+    if (endDate && startDate.slice(0, 4) === endDate.slice(0, 4)) {
+      params.set("primary_release_year", endDate.slice(0, 4));
+    }
+    return fetchTmdb("search/movie", params, signal);
   };
 
   const first = await fetchPage(1);

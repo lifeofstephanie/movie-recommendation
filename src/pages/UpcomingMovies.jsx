@@ -7,29 +7,45 @@ import ReleaseDatePicker from "../components/ui/ReleaseDatePicker";
 import { fetchMovieReleases, formatDate, searchUpcomingMovies } from "../utils/tmdb";
 
 const SEARCH_PAGE_SIZE = 20;
+const RELEASE_RANGES = [
+  ["all", "All upcoming"],
+  ["week", "This week"],
+  ["month", "This month"],
+];
 
 export default function UpcomingMovies() {
   const [searchInput, setSearchInput] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [releaseDate, setReleaseDate] = useState("");
-  const tomorrow = new Date();
+  const [releaseRange, setReleaseRange] = useState("all");
+  const today = new Date();
+  const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
   const firstUpcomingDate = formatDate(tomorrow);
+  const endOfWeek = new Date(today);
+  endOfWeek.setDate(today.getDate() + (7 - today.getDay()) % 7);
+  const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
   const startDate = releaseDate || firstUpcomingDate;
+  const endDate = releaseDate || (
+    releaseRange === "week" ? formatDate(endOfWeek)
+    : releaseRange === "month" ? formatDate(endOfMonth)
+    : ""
+  );
+  const hasDateWindow = !endDate || startDate <= endDate;
 
   const { data: browse, isLoading: isLoadingBrowse, isError: isBrowseError } = useQuery({
-    queryKey: ["upcomingMovies", startDate, releaseDate, page],
+    queryKey: ["upcomingMovies", startDate, endDate, page],
     queryFn: ({ signal }) =>
-      fetchMovieReleases({ startDate, endDate: releaseDate, page, signal }),
-    enabled: !query,
+      fetchMovieReleases({ startDate, endDate, page, signal }),
+    enabled: !query && hasDateWindow,
   });
 
   const { data: matches, isLoading: isLoadingSearch, isError: isSearchError } = useQuery({
-    queryKey: ["upcomingMovieSearch", startDate, releaseDate, query],
+    queryKey: ["upcomingMovieSearch", startDate, endDate, query],
     queryFn: ({ signal }) =>
-      searchUpcomingMovies({ query, startDate, endDate: releaseDate, signal }),
-    enabled: Boolean(query),
+      searchUpcomingMovies({ query, startDate, endDate, signal }),
+    enabled: Boolean(query) && hasDateWindow,
   });
 
   const isLoading = query ? isLoadingSearch : isLoadingBrowse;
@@ -51,6 +67,13 @@ export default function UpcomingMovies() {
   const changeReleaseDate = (date) => {
     if (date && date < firstUpcomingDate) return;
     setReleaseDate(date);
+    setReleaseRange("all");
+    setPage(1);
+  };
+
+  const changeReleaseRange = (range) => {
+    setReleaseRange(range);
+    setReleaseDate("");
     setPage(1);
   };
 
@@ -58,13 +81,14 @@ export default function UpcomingMovies() {
     setSearchInput("");
     setQuery("");
     setReleaseDate("");
+    setReleaseRange("all");
     setPage(1);
   };
 
   return (
     <div className="page-content">
       <h1 className="page-title">Upcoming Movies</h1>
-      <form role="search" onSubmit={submitSearch} className="mb-8 flex flex-wrap items-end gap-3">
+      <form role="search" onSubmit={submitSearch} className="mb-4 flex flex-wrap items-end gap-3">
         <div className="flex w-full max-w-sm gap-2">
           <input
             type="search"
@@ -83,12 +107,28 @@ export default function UpcomingMovies() {
           min={firstUpcomingDate}
           onChange={changeReleaseDate}
         />
-        {(searchInput || query || releaseDate) && (
+        {(searchInput || query || endDate) && (
           <button type="button" onClick={clearFilters} className="px-2 py-2.5 text-sm font-medium text-blue-700">
             Clear filters
           </button>
         )}
       </form>
+      <div role="group" aria-label="Upcoming release range" className="mb-8 flex flex-wrap gap-2">
+        {RELEASE_RANGES.map(([range, label]) => {
+          const selected = !releaseDate && releaseRange === range;
+          return (
+            <button
+              key={range}
+              type="button"
+              aria-pressed={selected}
+              className={selected ? "primary-action" : "secondary-action"}
+              onClick={() => changeReleaseRange(range)}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
 
       {isError ? (
         <p role="alert" className="text-red-600">Couldn’t load upcoming movies.</p>
@@ -101,7 +141,7 @@ export default function UpcomingMovies() {
           </div>
           {!isLoading && !items?.length && (
             <p className="text-gray-600">
-              {releaseDate ? "No upcoming movies match this release date." : "No upcoming movies found."}
+              {endDate ? "No upcoming movies match the selected dates." : "No upcoming movies found."}
             </p>
           )}
           <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />

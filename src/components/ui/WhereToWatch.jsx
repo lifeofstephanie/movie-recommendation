@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useStreamingPreferences } from "../../streaming/StreamingPreferences";
 
 /**
  * "Where to watch" using TMDB's JustWatch provider data.
@@ -20,6 +21,8 @@ const nameOf = (code) => (regionNames ? regionNames.of(code) : code) || code;
 
 const GROUPS = [
   { key: "flatrate", label: "Stream" },
+  { key: "free", label: "Free" },
+  { key: "ads", label: "Free with ads" },
   { key: "rent", label: "Rent" },
   { key: "buy", label: "Buy" },
 ];
@@ -34,9 +37,11 @@ const WhereToWatch = ({ providers }) => {
     [results]
   );
 
-  const [region, setRegion] = useState(
-    () => PREFERRED.find((r) => results[r]) || regions[0] || ""
-  );
+  const { region: preferredRegion } = useStreamingPreferences();
+  const [selectedRegion, setSelectedRegion] = useState("");
+  const region = results[selectedRegion] ? selectedRegion
+    : results[preferredRegion] ? preferredRegion
+    : PREFERRED.find((code) => results[code]) ?? regions[0];
 
   if (regions.length === 0) return null;
 
@@ -49,7 +54,7 @@ const WhereToWatch = ({ providers }) => {
         <h2 className="display-type text-2xl">Where to Watch</h2>
         <select
           value={region}
-          onChange={(e) => setRegion(e.target.value)}
+          onChange={(e) => setSelectedRegion(e.target.value)}
           className="field min-w-0 max-w-full"
           aria-label="Select region"
         >

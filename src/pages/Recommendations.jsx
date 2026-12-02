@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Film } from "lucide-react";
+import { ChevronDown, Film } from "lucide-react";
+import TonightPicks from "../recommendations/TonightPicks";
 import { useRecommendations } from "../recommendations/useRecommendations";
 import MovieCard from "../components/ui/MovieCard";
 import MovieCardSkeleton from "../components/ui/MovieCardSkeleton";
@@ -10,8 +11,12 @@ const PAGE_SIZE = 15;
 
 const Recommendations = () => {
   const [page, setPage] = useState(1);
-  const { recommendations, topGenreNames, hasSignal, isLoggedIn, isLoading } =
-    useRecommendations();
+  const [showTonight, setShowTonight] = useState(false);
+  const [onMyServices, setOnMyServices] = useState(true);
+  const {
+    recommendations, topGenreNames, hasSignal, isLoggedIn, isLoading,
+    isError, hasServices, usingServices,
+  } = useRecommendations({ onMyServices });
   const totalPages = Math.ceil(recommendations.length / PAGE_SIZE);
   const currentPage = Math.min(page, Math.max(1, totalPages));
   const offset = (currentPage - 1) * PAGE_SIZE;
@@ -60,6 +65,40 @@ const Recommendations = () => {
         )}
       </div>
 
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        {hasServices && (
+          <button
+            type="button"
+            aria-pressed={usingServices}
+            className={usingServices ? "primary-action" : "secondary-action"}
+            onClick={() => {
+              setOnMyServices((enabled) => !enabled);
+              setPage(1);
+            }}
+          >
+            My Services only
+          </button>
+        )}
+        <button
+          type="button"
+          className="secondary-action"
+          aria-expanded={showTonight}
+          aria-controls={showTonight ? "tonight-picks" : undefined}
+          onClick={() => setShowTonight((open) => !open)}
+        >
+          Pick for Tonight
+          <ChevronDown aria-hidden="true" className={`h-4 w-4 ${showTonight ? "rotate-180" : ""}`} />
+        </button>
+        <Link to="/browse?services=1" className="text-sm font-semibold text-blue-700 hover:underline">
+          {hasServices ? "Manage services" : "Set up My Services"}
+        </Link>
+      </div>
+
+      {showTonight && <TonightPicks id="tonight-picks" onMyServices={onMyServices} />}
+
+      {isError && (
+        <p role="alert" className="mb-4 text-sm text-red-700">Some recommendations couldn’t load. Try refreshing the page.</p>
+      )}
       {isLoading ? (
         <div className="collection-grid">
           {Array.from({ length: PAGE_SIZE }).map((_, i) => (
@@ -78,7 +117,9 @@ const Recommendations = () => {
         </div>
       ) : (
         <p className="py-16 text-center text-gray-500">
-          No new recommendations right now — try adding more titles to your watchlist.
+          {usingServices
+            ? "No new recommendations on your selected services. Turn off My Services only to see more picks."
+            : "No new recommendations right now. Try adding more titles to your watchlist."}
         </p>
       )}
       {!isLoading && (

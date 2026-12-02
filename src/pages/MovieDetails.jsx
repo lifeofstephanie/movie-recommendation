@@ -1,6 +1,8 @@
+import AudienceReviews from "../components/ui/AudienceReviews";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { Star, Calendar, Clock, Activity } from "lucide-react";
+import ReleaseReminder from "../components/ui/ReleaseReminder";
 import WatchlistButton from "../components/ui/WatchlistButton";
 import MovieCarousel from "../components/home/MovieCarousel";
 import DetailSkeleton from "../components/ui/DetailSkeleton";
@@ -119,8 +121,9 @@ const MovieDetails = () => {
 
               <p className="mt-5 max-w-3xl text-gray-200">{movieData.overview}</p>
 
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
                 <WatchlistButton item={movieData} mediaType="movie" />
+                <ReleaseReminder movie={movieData} />
               </div>
             </div>
           </div>
@@ -163,7 +166,8 @@ const MovieDetails = () => {
         </section>
       )}
 
-      {/* Recommendations */}
+      <AudienceReviews key={id} id={id} mediaType="movie" />
+
       {recData?.results?.length > 0 && (
         <MovieCarousel
           title="More Like This"

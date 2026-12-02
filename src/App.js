@@ -2,6 +2,7 @@ import "./App.css";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Footer from "./components/gen/Footer";
 import Header from "./components/gen/Header";
+import { StreamingPreferencesProvider } from "./streaming/StreamingPreferences";
 import ScrollRestoration from "./components/gen/ScrollRestoration";
 import HomePage from "./pages/HomePage";
 import TVSeriesDetails from "./pages/TvDetails";
@@ -23,42 +24,44 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <WatchlistProvider>
-          <BrowserRouter>
-            <ScrollRestoration />
-            <ToastContainer
-              autoClose={1000}
-              hideProgressBar={true}
-              newestOnTop={false}
-              closeOnClick
-              rtl={false}
-              draggable
-            />
-            <div className="min-h-screen flex flex-col">
-              <Header />
+      <StreamingPreferencesProvider>
+        <AuthProvider>
+          <WatchlistProvider>
+            <BrowserRouter>
+              <ScrollRestoration />
+              <ToastContainer
+                autoClose={1000}
+                hideProgressBar={true}
+                newestOnTop={false}
+                closeOnClick
+                rtl={false}
+                draggable
+              />
+              <div className="min-h-screen flex flex-col">
+                <Header />
 
-              <main className="flex-grow">
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/tv/:id" element={<TVSeriesDetails />} />
-                  <Route path="/movie/:id" element={<MovieDetails />} />
-                  <Route path="/signin" element={<Signin />} />
-                  <Route path="/signup" element={<SignUp />} />
-                  <Route path="/upcoming" element={<UpcomingMovies />} />
-                  <Route path="/browse" element={<MoviesList />} />
-                  <Route path="/genres" element={<Navigate to="/browse" replace />} />
-                  <Route path="/profile" element={<Profile />} />
-                  <Route path="/watchlist" element={<Watchlist />} />
-                  <Route path="/recommendations" element={<Recommendations />} />
-                </Routes>
-              </main>
+                <main className="flex-grow">
+                  <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/tv/:id" element={<TVSeriesDetails />} />
+                    <Route path="/movie/:id" element={<MovieDetails />} />
+                    <Route path="/signin" element={<Signin />} />
+                    <Route path="/signup" element={<SignUp />} />
+                    <Route path="/upcoming" element={<UpcomingMovies />} />
+                    <Route path="/browse" element={<MoviesList />} />
+                    <Route path="/genres" element={<Navigate to="/browse" replace />} />
+                    <Route path="/profile" element={<Profile />} />
+                    <Route path="/watchlist" element={<Watchlist />} />
+                    <Route path="/recommendations" element={<Recommendations />} />
+                  </Routes>
+                </main>
 
-              <Footer />
-            </div>
-          </BrowserRouter>
-        </WatchlistProvider>
-      </AuthProvider>
+                <Footer />
+              </div>
+            </BrowserRouter>
+          </WatchlistProvider>
+        </AuthProvider>
+      </StreamingPreferencesProvider>
     </QueryClientProvider>
   );
 }
