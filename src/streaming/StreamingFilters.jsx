@@ -1,14 +1,14 @@
 import { useId, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Settings2 } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useStreamingPreferences } from "./StreamingPreferences";
 import { fetchTmdb } from "../utils/tmdb";
 
 const modes = [
-  ["all", "All titles"],
-  ["services", "My Services"],
-  ["free", "Free to Watch"],
+  ["all", "All"],
+  ["services", "On my services"],
+  ["free", "Free to watch"],
 ];
 
 export default function StreamingFilters({ mode, onModeChange, searching }) {
@@ -57,14 +57,15 @@ export default function StreamingFilters({ mode, onModeChange, searching }) {
   );
 
   return (
-    <section aria-label="Streaming filters" className="mb-8 border-y border-[var(--border-color)] py-4">
+    <section aria-labelledby={`${id}-availability`} className="mb-8 border-y border-[var(--border-color)] py-4">
+      <h2 id={`${id}-availability`} className="mb-2 text-sm font-semibold text-slate-700">Availability</h2>
       <div className="flex flex-wrap items-center gap-2">
         {modes.map(([value, label]) => (
           <button
             key={value}
             type="button"
             aria-pressed={!searching && mode === value}
-            className={!searching && mode === value ? "primary-action" : "secondary-action"}
+            className="filter-choice"
             disabled={searching}
             onClick={() => {
               onModeChange(value);
@@ -79,11 +80,10 @@ export default function StreamingFilters({ mode, onModeChange, searching }) {
           ref={settingsButton}
           aria-expanded={isOpen}
           aria-controls={isOpen ? id : undefined}
-          className="secondary-action sm:ml-auto"
+          className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-blue-700 hover:underline sm:ml-auto"
           onClick={() => setIsOpen((open) => !open)}
         >
-          <Settings2 aria-hidden="true" className="h-4 w-4" />
-          {isOpen ? "Hide streaming settings" : `Manage services${providerIds.length ? ` (${providerIds.length})` : ""}`}
+          {isOpen ? "Hide settings" : `Edit services${providerIds.length ? ` (${providerIds.length})` : ""}`}
           <ChevronDown aria-hidden="true" className={`h-4 w-4 ${isOpen ? "rotate-180" : ""}`} />
         </button>
       </div>

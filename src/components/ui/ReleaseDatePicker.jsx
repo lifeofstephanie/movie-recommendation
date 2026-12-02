@@ -101,7 +101,7 @@ export default function ReleaseDatePicker({ value, min, onChange }) {
   return (
     <div
       ref={rootRef}
-      className="relative grid w-full justify-items-start gap-1 md:w-auto"
+      className="relative w-full sm:w-auto"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
       }}
@@ -112,23 +112,19 @@ export default function ReleaseDatePicker({ value, min, onChange }) {
         }
       }}
     >
-      <span id={`${id}-label`} className="text-sm font-medium text-slate-700">
-        Release date
-      </span>
       <button
         ref={triggerRef}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={isOpen ? id : undefined}
-        aria-labelledby={`${id}-label ${id}-value`}
+        aria-label={value ? `Release date: ${shortDate.format(parseDate(value))}` : "Pick a release date"}
+        data-selected={Boolean(value)}
         onClick={toggle}
-        className="secondary-action min-w-44 justify-start bg-white"
+        className="secondary-action data-[selected=true]:border-blue-200 data-[selected=true]:bg-blue-50 data-[selected=true]:text-blue-800"
       >
         <CalendarDays aria-hidden="true" className="h-4 w-4 text-blue-700" />
-        <span id={`${id}-value`} className={value ? "text-slate-900" : "text-slate-600"}>
-          {value ? shortDate.format(parseDate(value)) : "Any date"}
-        </span>
+        <span>{value ? shortDate.format(parseDate(value)) : "Pick a date"}</span>
         <ChevronDown aria-hidden="true" className="ml-auto h-4 w-4" />
       </button>
 
@@ -136,8 +132,8 @@ export default function ReleaseDatePicker({ value, min, onChange }) {
         <div
           id={id}
           role="dialog"
-          aria-labelledby={`${id}-label`}
-          className="surface absolute left-0 top-full z-20 mt-2 w-[min(18.5rem,calc(100vw-2.5rem))] p-3 shadow-xl"
+          aria-label="Release date calendar"
+          className="surface absolute left-0 top-full z-20 mt-2 w-[min(18.5rem,calc(100vw-2.5rem))] p-3 shadow-xl sm:left-auto sm:right-0"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <button

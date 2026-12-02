@@ -102,18 +102,9 @@ export default function UpcomingMovies() {
             Search
           </button>
         </div>
-        <ReleaseDatePicker
-          value={releaseDate}
-          min={firstUpcomingDate}
-          onChange={changeReleaseDate}
-        />
-        {(searchInput || query || endDate) && (
-          <button type="button" onClick={clearFilters} className="px-2 py-2.5 text-sm font-medium text-blue-700">
-            Clear filters
-          </button>
-        )}
       </form>
-      <div role="group" aria-label="Upcoming release range" className="mb-8 flex flex-wrap gap-2">
+      <p id="release-filter-label" className="mb-2 text-sm font-semibold text-slate-700">Release date</p>
+      <div role="group" aria-labelledby="release-filter-label" className="mb-8 flex flex-wrap items-center gap-2">
         {RELEASE_RANGES.map(([range, label]) => {
           const selected = !releaseDate && releaseRange === range;
           return (
@@ -121,13 +112,23 @@ export default function UpcomingMovies() {
               key={range}
               type="button"
               aria-pressed={selected}
-              className={selected ? "primary-action" : "secondary-action"}
+              className="filter-choice"
               onClick={() => changeReleaseRange(range)}
             >
               {label}
             </button>
           );
         })}
+        <ReleaseDatePicker
+          value={releaseDate}
+          min={firstUpcomingDate}
+          onChange={changeReleaseDate}
+        />
+        {(searchInput || query || endDate) && (
+          <button type="button" onClick={clearFilters} className="min-h-11 px-2 text-sm font-medium text-blue-700 hover:underline">
+            Clear filters
+          </button>
+        )}
       </div>
 
       {isError ? (

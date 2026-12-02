@@ -119,6 +119,10 @@ code {
     background-color: var(--surface);
   }
 
+  .filter-choice {
+    @apply secondary-action aria-pressed:border-blue-200 aria-pressed:bg-blue-50 aria-pressed:text-blue-800;
+  }
+
   .field:focus-visible,
   .primary-action:focus-visible,
   .secondary-action:focus-visible {

@@ -90,7 +90,7 @@ const Recommendations = () => {
           <ChevronDown aria-hidden="true" className={`h-4 w-4 ${showTonight ? "rotate-180" : ""}`} />
         </button>
         <Link to="/browse?services=1" className="text-sm font-semibold text-blue-700 hover:underline">
-          {hasServices ? "Manage services" : "Set up My Services"}
+          {hasServices ? "Edit services" : "Set up My Services"}
         </Link>
       </div>
 
