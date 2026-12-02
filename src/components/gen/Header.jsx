@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Clapperboard } from "lucide-react";
+import { ChevronDown, Clapperboard } from "lucide-react";
 import { toast } from "react-toastify";
 import { useAuth } from "../../auth/AuthContext";
 import HamburgerMenu from "./hamburger";
@@ -13,7 +13,7 @@ const navLinkClass = ({ isActive }) =>
   }`;
 
 const Header = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, profileImage } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
@@ -31,6 +31,7 @@ const Header = () => {
   const handleLogout = async () => {
     try {
       await logout();
+      setDropdownOpen(false);
       toast.success("Log Out Successful");
       navigate("/signin");
     } catch (err) {
@@ -80,49 +81,54 @@ const Header = () => {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="flex items-center gap-3">
           {user ? (
-            <div className="relative" ref={dropdownRef}>
-              <button
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ink)] font-semibold text-white shadow-sm ring-2 ring-white transition-transform hover:scale-105"
-                onClick={() => setDropdownOpen(!dropdownOpen)}
+            <div className="relative flex items-center gap-1" ref={dropdownRef}>
+              <NavLink
+                to="/profile"
+                aria-label="Open profile"
+                onClick={() => setDropdownOpen(false)}
+                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-[var(--ink)] font-semibold text-white ring-1 ring-[var(--border-color)] transition-transform hover:scale-105"
               >
-                {user.displayName
-                  ? user.displayName[0].toUpperCase()
-                  : user.email[0].toUpperCase()}
+                {profileImage ? (
+                  <img src={profileImage} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  (user.displayName || user.email || "U").charAt(0).toUpperCase()
+                )}
+              </NavLink>
+              <button
+                type="button"
+                aria-label="Account options"
+                aria-expanded={dropdownOpen}
+                aria-controls="desktop-account-options"
+                className="hidden h-9 w-7 place-items-center rounded-md text-slate-600 hover:bg-slate-100 md:grid"
+                onClick={() => setDropdownOpen((open) => !open)}
+              >
+                <ChevronDown aria-hidden="true" className="h-4 w-4" />
               </button>
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-gray-100 bg-white text-black shadow-xl z-50">
-                  <div className="border-b border-gray-100 px-4 py-3">
+                <div id="desktop-account-options" className="surface absolute right-0 top-full z-50 mt-2 hidden w-48 overflow-hidden shadow-xl md:block">
+                  <div className="border-b border-[var(--border-color)] px-4 py-3">
                     <p className="truncate text-sm font-semibold">{user.displayName}</p>
-                    <p className="truncate text-xs text-gray-500">{user.email}</p>
+                    <p className="truncate text-xs text-slate-600">{user.email}</p>
                   </div>
-                  <p
-                    className="cursor-pointer px-4 py-2.5 text-sm hover:bg-gray-50"
-                    onClick={() => {
-                      setDropdownOpen(false);
-                      navigate("/profile");
-                    }}
-                  >
-                    Profile
-                  </p>
-                  <p
-                    className="cursor-pointer px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
+                  <button
+                    type="button"
+                    className="w-full px-4 py-2.5 text-left text-sm text-red-700 hover:bg-red-50"
                     onClick={handleLogout}
                   >
                     Logout
-                  </p>
+                  </button>
                 </div>
               )}
             </div>
           ) : (
-            <NavLink to="/signin" className="primary-action">
+            <NavLink to="/signin" className="primary-action hidden md:inline-flex">
               Sign In
             </NavLink>
           )}
+          <HamburgerMenu />
         </div>
-
-        <HamburgerMenu />
       </div>
     </header>
   );

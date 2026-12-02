@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { toast } from "react-toastify";
 import Modal from "react-modal";
 import { Link } from "react-router-dom";
@@ -18,9 +18,6 @@ import MovieCard from "../components/ui/MovieCard";
 
 Modal.setAppElement("#root"); // Required for accessibility
 
-// Profile image is stored locally per user while Firebase is set aside.
-const imageKey = (uid) => `mm_profileImage_${uid}`;
-
 const CATEGORY_ICONS = {
   toWatch: Clock,
   watching: PlayCircle,
@@ -28,16 +25,9 @@ const CATEGORY_ICONS = {
 };
 
 export const Profile = () => {
-  const { user } = useAuth();
+  const { user, profileImage, updateProfileImage } = useAuth();
   const { counts, lists } = useWatchlist();
-  const [profileImage, setProfileImage] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  useEffect(() => {
-    if (user) {
-      setProfileImage(localStorage.getItem(imageKey(user.uid)) || null);
-    }
-  }, [user]);
 
   // Most-recently-added titles across every category.
   const recent = useMemo(() => {
@@ -49,25 +39,29 @@ export const Profile = () => {
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
     if (!file) return;
+    event.target.value = "";
     const reader = new FileReader();
     reader.onload = (e) => {
       const imageData = e.target.result; // Base64-encoded image
       try {
-        localStorage.setItem(imageKey(user.uid), imageData);
-        setProfileImage(imageData);
+        updateProfileImage(imageData);
         toast.success("Image uploaded successfully!");
       } catch {
         toast.error("Failed to upload image.");
       }
     };
+    reader.onerror = () => toast.error("Failed to read profile picture.");
     reader.readAsDataURL(file);
   };
 
   const handleDeleteImage = () => {
-    localStorage.removeItem(imageKey(user.uid));
-    setProfileImage(null);
-    toast.success("Image deleted successfully!");
-    setIsModalOpen(false);
+    try {
+      updateProfileImage(null);
+      toast.success("Image deleted successfully!");
+      setIsModalOpen(false);
+    } catch {
+      toast.error("Failed to delete profile picture.");
+    }
   };
 
   const handleEditImage = () => {
@@ -102,11 +96,15 @@ export const Profile = () => {
     <div className="page-content">
       {/* Identity card */}
       <div className="surface overflow-hidden">
-        <div className="h-36 bg-[var(--ink)]" />
+        <div className="flex min-h-36 items-end justify-center bg-[var(--ink)] px-6 pb-20 pt-8 text-center text-white sm:justify-start sm:pb-4 sm:pl-40 sm:pr-8 sm:text-left">
+          <h1 className="display-type min-w-0 break-words text-4xl leading-tight">
+            {user.displayName || "Profile"}
+          </h1>
+        </div>
 
-        <div className="px-6 pb-6 sm:px-8">
-          <div className="-mt-14 flex flex-col items-center gap-4 sm:flex-row sm:items-end">
-            <div className="relative">
+        <div className="px-6 pb-6 pt-4 sm:px-8">
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+            <div className="relative -mt-[4.5rem] shrink-0">
               <div
                 className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-gray-200 ring-4 ring-white shadow-lg"
                 style={{
@@ -131,11 +129,10 @@ export const Profile = () => {
               </button>
             </div>
 
-            <div className="text-center sm:mb-1 sm:text-left">
-              <h1 className="display-type break-words text-4xl">{user.displayName || "Profile"}</h1>
-              <p className="text-sm text-gray-500">{user.email}</p>
+            <div className="min-w-0 text-center sm:text-left">
+              <p className="break-words text-sm text-slate-700">{user.email}</p>
               {memberSince && (
-                <p className="mt-1 flex items-center justify-center gap-1.5 text-xs text-gray-400 sm:justify-start">
+                <p className="mt-1 flex items-center justify-center gap-1.5 text-xs text-slate-600 sm:justify-start">
                   <CalendarDays className="h-3.5 w-3.5" />
                   Member since {memberSince}
                 </p>
@@ -144,7 +141,7 @@ export const Profile = () => {
 
             <Link
               to="/watchlist"
-              className="secondary-action sm:mb-1 sm:ml-auto"
+              className="secondary-action shrink-0 sm:ml-auto"
             >
               View watchlist
             </Link>

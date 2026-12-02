@@ -25,6 +25,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const SESSION_KEY = "mm_user";
 const ACCOUNTS_KEY = "mm_accounts";
+const profileImageKey = (uid) => `mm_profileImage_${uid}`;
 
 const AuthContext = createContext(null);
 
@@ -55,6 +56,29 @@ const toSessionUser = ({ email, displayName, uid, createdAt }) => ({
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [avatar, setAvatar] = useState(null);
+  const uid = user?.uid;
+
+  useEffect(() => {
+    if (!uid) {
+      setAvatar(null);
+      return;
+    }
+    let image = null;
+    try {
+      image = localStorage.getItem(profileImageKey(uid));
+    } catch {
+      // The account initial works even when browser storage is unavailable.
+    }
+    setAvatar({ uid, image });
+  }, [uid]);
+
+  const updateProfileImage = (image) => {
+    if (!uid) return;
+    if (image) localStorage.setItem(profileImageKey(uid), image);
+    else localStorage.removeItem(profileImageKey(uid));
+    setAvatar((current) => current?.uid === uid ? { uid, image } : current);
+  };
 
   // Restore session on load (stands in for onAuthStateChanged).
   // sessionStorage wins so a "not remembered" login is used before a stale
@@ -132,7 +156,15 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{
+      user,
+      loading,
+      login,
+      signup,
+      logout,
+      profileImage: avatar?.uid === uid ? avatar?.image ?? null : null,
+      updateProfileImage,
+    }}>
       {children}
     </AuthContext.Provider>
   );
